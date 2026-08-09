@@ -2,12 +2,12 @@
  * drizzle/migrate.ts — 编程式数据库迁移执行
  *
  * 通过 pg Pool 执行 drizzle-kit 生成的 SQL 迁移文件。
- * 在 db.ts 的 init() 中调用，替代原有的 INIT_TABLES_SQL 手动建表。
+ * 在 drizzle/bootstrap.ts 的 initDb() 中调用，以 drizzle-kit 迁移 SQL 统一建表。
  * 使用 __drizzle_migrations 表追踪已执行的迁移，避免重复执行。
  *
  * 自 v1.3 起，增加"首次启动自动补登"逻辑：
  *   当迁移因表/约束已存在而失败时，自动检查迁移中涉及的所有表是否均已在库，
- *   若全部存在则视为该迁移已被 INIT_TABLES_SQL 等降级方案先行创建，
+ *   若全部存在则视为该迁移已被历史降级方案（如旧版 INIT_TABLES_SQL）先行创建，
  *   自动向 __drizzle_migrations 补登记录并继续后续迁移。
  */
 import { readFileSync, readdirSync } from 'fs';
@@ -124,7 +124,7 @@ export async function runMigrations(pool: Pool): Promise<string[]> {
       const code = (e as Record<string, unknown>)?.code as string | undefined;
 
       // 自动补登：当遇到重复对象错误，且迁移涉及的所有表均已存在时，
-      // 视为该迁移已被降级方案（如 INIT_TABLES_SQL）先行完成。
+      // 视为该迁移已被历史降级方案先行完成。
       if (code && DUPLICATE_ERROR_CODES.has(code)) {
         const tableNames = extractTableNames(sql);
         if (tableNames.length > 0 && await allTablesExist(pool, tableNames)) {

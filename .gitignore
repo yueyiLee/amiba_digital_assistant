@@ -47,6 +47,9 @@ dist/
 *.tsbuildinfo
 .npm
 
+# 测试覆盖率报告
+coverage/
+
 # 日志
 *.log
 npm-debug.log*

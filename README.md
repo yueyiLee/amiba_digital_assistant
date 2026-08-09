@@ -87,6 +87,50 @@ pnpm run dev
 
 > 数据库已存在账号时跳过创建，避免覆盖已有数据。示例数据按 `owner_id` 隔离。
 
+## 测试
+
+项目使用 **Vitest + supertest** 进行单元与集成测试。测试数据库使用 **PGlite**（内存版 PostgreSQL），
+并通过 `drizzle-orm/pglite/migrator` 执行与生产完全相同的迁移 SQL，保证测试环境 schema 与生产一致。
+
+### 运行测试
+
+```bash
+# 全量测试（单元 + 集成）
+pnpm test
+
+# 监听模式（开发时修改文件自动重跑）
+pnpm test:watch
+
+# 仅单元测试
+pnpm test:unit
+
+# 仅集成测试
+pnpm test:integration
+
+# 测试覆盖率
+pnpm test:coverage
+```
+
+### 测试结构
+
+```
+test/
+├── unit/           # 单元测试（Drizzle 查询层、中间件、工具函数）
+├── integration/    # 集成测试（REST API + 数据库读写）
+├── helpers/        # 测试辅助（Express app 工厂、认证）
+├── fixtures/       # 测试数据
+├── setup.ts        # 共享初始化入口（setupTestApp / teardownTestApp / seedTestData）
+├── setup-env.ts    # 环境初始化（JWT_SECRET、日志静默等）
+└── smoke.test.ts   # 基础设施烟测（建表、Drizzle 注入、health 接口）
+```
+
+### 说明
+
+- **独立数据库**：每个测试文件使用独立的 PGlite 内存实例，互不干扰；测试串行执行（`fileParallelism: false`）以避免内存压力
+- **共享 schema**：测试通过 `drizzle-orm/pglite/migrator` 执行 `drizzle/migrations/` 下同一份迁移 SQL，与生产建表逻辑一致
+- **实例注入**：测试通过 `setTestDb()` 注入 PGlite 实例，业务查询层无感知即可复用同一套逻辑
+- **覆盖率**：仅统计业务代码（路由、Drizzle 查询层、中间件、AI、server），阈值设定为行 70% / 语句 70% / 函数 60% / 分支 50%
+
 ## 分享给合作方的方式
 
 ### 方式一：代码包分享

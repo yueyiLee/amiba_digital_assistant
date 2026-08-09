@@ -20,6 +20,15 @@ const router: Router = express.Router();
 let accessTokenCache: { value: string; expiresAt: number } | null = null;
 let jsapiTicketCache: { value: string; expiresAt: number } | null = null;
 
+/**
+ * 重置模块级微信凭证缓存（仅测试使用）。
+ * 挂载到 router 上导出，测试钩子与 drizzle/db.ts 的 setTestDb() 风格一致。
+ */
+function resetWxCache(): void {
+  accessTokenCache = null;
+  jsapiTicketCache = null;
+}
+
 /** 请求微信接口并解析 JSON */
 async function fetchWechatJson(url: string): Promise<Record<string, any>> {
   const response = await fetch(url);
@@ -102,4 +111,4 @@ router.get('/jssdk', async (req: Request, res: Response) => {
   }
 });
 
-export = router;
+export = Object.assign(router, { resetWxCache });

@@ -32,6 +32,15 @@ let cachedRates: RateData | null = null;
 let cacheTime: number = 0;
 const CACHE_TTL: number = 60 * 60 * 1000; // 1 小时缓存
 
+/**
+ * 重置模块级汇率缓存（仅测试使用）。
+ * 挂载到 router 上导出，测试钩子与 drizzle/db.ts 的 setTestDb() 风格一致。
+ */
+function resetExchangeCache(): void {
+  cachedRates = null;
+  cacheTime = 0;
+}
+
 router.get('/rate', requireAuth, async (req: Request, res: Response) => {
   const base: string = (req.query.base as string || 'CNY').toUpperCase();
   const now: number = Date.now();
@@ -76,4 +85,4 @@ router.get('/rate', requireAuth, async (req: Request, res: Response) => {
   }
 });
 
-export = router;
+export = Object.assign(router, { resetExchangeCache });

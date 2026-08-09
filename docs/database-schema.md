@@ -1,6 +1,6 @@
 # 数据库表结构说明
 
-> 本文件根据 `amiba_digital_assistant/db.js`（建表 SQL + 迁移函数）与 `routes/` 业务逻辑整理，覆盖系统当前所有 PostgreSQL 表与字段。
+> 本文件根据 `drizzle/schema/`（Drizzle ORM schema）与 `drizzle/migrations/`（drizzle-kit 迁移 SQL）以及 `routes/` 业务逻辑整理，覆盖系统当前所有 PostgreSQL 表与字段。
 >
 > **多租户隔离**：除 `users` 外，所有业务表均含 `owner_id` 列，指向 `users(id)`，实现"一个账号一套数据"的隔离。首次启动会创建 `admin` / `editor` 两个种子账号并各自生成示例数据；历史无主数据会迁移归属到 `admin`。
 
@@ -318,15 +318,9 @@ users
   └── services
 ```
 
-## 初始化与迁移流程（`db.init`）
+## 初始化与迁移流程（`drizzle/bootstrap.ts` 的 `initDb`）
 
-1. **建表**：执行 `INIT_TABLES_SQL`（17 张表，含所有列定义，逐条幂等创建）
-2. **数据回填与迁移**：
-   - `ensureEmployeeStatusHistoryBackfill`：老员工状态历史回填
-   - `migrateLegacyData`：无主数据归 admin，editor 重新生成种子数据
-   - `fixSettingsPkey`：改复合主键
-3. **预设补全**：分类 / 支出项 / 收支类型 逐账号补全；税金联动规则修正
-4. **兜底修正**：`contracts.date` 从 `start_date` 回填
-5. **种子账号**：无用户时创建 `admin`/`editor`，各生成完整示例（`seedForUser(uid, 'full')`）
-6. **admin 企业名回填**：为 admin 设置默认企业名
-7. **修复孤立归属**：`fixOrphanedOwners` 把 `owner_id` 指向不存在用户的数据归回 admin
+1. **连接池**：创建 pg 连接池（`DATABASE_URL` 或 `PG_*` 环境变量）
+2. **Drizzle 实例**：`initDrizzleDb(pool)` 初始化 `drizzle/db.ts` 单例
+3. **迁移**：`runMigrations(pool)` 执行 `drizzle/migrations/` 下的 drizzle-kit 迁移 SQL（以 `__drizzle_migrations` 表追踪，幂等）
+4. **种子账号**：无用户时创建 `admin`/`editor`，各生成完整示例（`seedForUser(uid, 'full')`）

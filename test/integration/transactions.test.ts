@@ -1,0 +1,218 @@
+/**
+ * test/integration/transactions.test.ts — 流水/支出项/支出类型 集成测试
+ */
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { bootstrapIntegrationTest, type TestCtx } from '../helpers/integration';
+import { teardownTestApp, type TestAppContext } from '../setup';
+
+describe('API /api/transactions', () => {
+  let ctx: TestAppContext;
+  let test: TestCtx;
+
+  beforeAll(async () => {
+    ({ ctx, test } = await bootstrapIntegrationTest());
+  }, 30000);
+
+  afterAll(async () => {
+    await teardownTestApp(ctx);
+  });
+
+  describe('transactions', () => {
+    it('GET / 返回全部流水', async () => {
+      const res = await test.request.get('/api/transactions')
+        .set('Authorization', `Bearer ${test.token}`);
+      expect(res.status).toBe(200);
+      expect(res.body.length).toBeGreaterThanOrEqual(60);
+    });
+
+    it('GET / 按 unit 过滤', async () => {
+      const res = await test.request.get('/api/transactions?unit=销售部')
+        .set('Authorization', `Bearer ${test.token}`);
+      expect(res.status).toBe(200);
+      res.body.forEach((t: any) => expect(t.unit).toBe('销售部'));
+    });
+
+    it('GET / 按 type 过滤', async () => {
+      const res = await test.request.get('/api/transactions?type=销售收入')
+        .set('Authorization', `Bearer ${test.token}`);
+      expect(res.status).toBe(200);
+      res.body.forEach((t: any) => expect(t.type).toBe('销售收入'));
+    });
+
+    it('GET / 含 contract_display_name 字段', async () => {
+      const res = await test.request.get('/api/transactions')
+        .set('Authorization', `Bearer ${test.token}`);
+      const hasContract = res.body.find((t: any) => t.contractId != null);
+      expect(hasContract).toBeDefined();
+      expect(hasContract.contract_display_name).toBeDefined();
+    });
+
+    it('POST / 创建流水（带外键）', async () => {
+      const res = await test.request.post('/api/transactions')
+        .set('Authorization', `Bearer ${test.token}`)
+        .send({
+          amount: 1000, type: '销售收入', unit: '销售部',
+          customer_id: test.data.customerIds[0],
+          product_id: test.data.productIds[0],
+          contract_id: test.data.contractIds[0],
+          date: '2026-08-01',
+        });
+      expect(res.status).toBe(200);
+      expect(res.body.id).toBeGreaterThan(0);
+    });
+
+    it('POST / 缺少 amount 返回 400', async () => {
+      const res = await test.request.post('/api/transactions')
+        .set('Authorization', `Bearer ${test.token}`)
+        .send({ type: '销售收入', date: '2026-08-01' });
+      expect(res.status).toBe(400);
+    });
+
+    it('POST / 客户不存在返回 400', async () => {
+      const res = await test.request.post('/api/transactions')
+        .set('Authorization', `Bearer ${test.token}`)
+        .send({ amount: 1, type: '销售收入', date: '2026-08-01', customer_id: 9999999 });
+      expect(res.status).toBe(400);
+    });
+
+    it('PUT /:id 修改流水', async () => {
+      const r = await test.request.post('/api/transactions')
+        .set('Authorization', `Bearer ${test.token}`)
+        .send({ amount: 1, type: '销售收入', date: '2026-08-01' });
+      const res = await test.request.put(`/api/transactions/${r.body.id}`)
+        .set('Authorization', `Bearer ${test.token}`)
+        .send({ amount: 2000, note: '改' });
+      expect(res.status).toBe(200);
+    });
+
+    it('PUT /:id 不存在返回 404', async () => {
+      const res = await test.request.put('/api/transactions/9999999')
+        .set('Authorization', `Bearer ${test.token}`)
+        .send({ amount: 1 });
+      expect(res.status).toBe(404);
+    });
+
+    it('DELETE /:id 删除', async () => {
+      const r = await test.request.post('/api/transactions')
+        .set('Authorization', `Bearer ${test.token}`)
+        .send({ amount: 1, type: '销售收入', date: '2026-08-01' });
+      const res = await test.request.delete(`/api/transactions/${r.body.id}`)
+        .set('Authorization', `Bearer ${test.token}`);
+      expect(res.status).toBe(200);
+    });
+  });
+
+  describe('expense-items', () => {
+    it('GET / 返回全部', async () => {
+      const res = await test.request.get('/api/expense-items')
+        .set('Authorization', `Bearer ${test.token}`);
+      expect(res.status).toBe(200);
+      expect(res.body.length).toBe(14);
+    });
+
+    it('POST / 创建', async () => {
+      const res = await test.request.post('/api/expense-items')
+        .set('Authorization', `Bearer ${test.token}`)
+        .send({ kind: 'misc', name: '新支出项' });
+      expect(res.status).toBe(200);
+    });
+
+    it('POST / 重复返回 400', async () => {
+      const res = await test.request.post('/api/expense-items')
+        .set('Authorization', `Bearer ${test.token}`)
+        .send({ kind: 'misc', name: '培训费' });
+      expect(res.status).toBe(400);
+    });
+
+    it('PUT /:id 修改', async () => {
+      const r = await test.request.post('/api/expense-items')
+        .set('Authorization', `Bearer ${test.token}`)
+        .send({ kind: 'misc', name: '改名项' });
+      const res = await test.request.put(`/api/expense-items/${r.body.id}`)
+        .set('Authorization', `Bearer ${test.token}`)
+        .send({ name: '改后名' });
+      expect(res.status).toBe(200);
+    });
+
+    it('DELETE /:id 删除', async () => {
+      const r = await test.request.post('/api/expense-items')
+        .set('Authorization', `Bearer ${test.token}`)
+        .send({ kind: 'misc', name: '待删' });
+      const res = await test.request.delete(`/api/expense-items/${r.body.id}`)
+        .set('Authorization', `Bearer ${test.token}`);
+      expect(res.status).toBe(200);
+    });
+  });
+
+  describe('expense-types', () => {
+    it('GET / 返回全部', async () => {
+      const res = await test.request.get('/api/expense-types')
+        .set('Authorization', `Bearer ${test.token}`);
+      expect(res.status).toBe(200);
+      expect(res.body.length).toBe(8);
+    });
+
+    it('GET / 按 direction 过滤', async () => {
+      const res = await test.request.get('/api/expense-types?direction=income')
+        .set('Authorization', `Bearer ${test.token}`);
+      res.body.forEach((t: any) => expect(t.direction).toBe('income'));
+    });
+
+    it('POST / 创建', async () => {
+      const res = await test.request.post('/api/expense-types')
+        .set('Authorization', `Bearer ${test.token}`)
+        .send({ name: '新类型', direction: 'expense' });
+      expect(res.status).toBe(200);
+    });
+
+    it('POST / 非法 direction 返回 400', async () => {
+      const res = await test.request.post('/api/expense-types')
+        .set('Authorization', `Bearer ${test.token}`)
+        .send({ name: 'x', direction: 'invalid' });
+      expect(res.status).toBe(400);
+    });
+
+    it('PUT /:id 修改', async () => {
+      const r = await test.request.post('/api/expense-types')
+        .set('Authorization', `Bearer ${test.token}`)
+        .send({ name: 'put-type', direction: 'expense' });
+      const res = await test.request.put(`/api/expense-types/${r.body.id}`)
+        .set('Authorization', `Bearer ${test.token}`)
+        .send({ name: 'modified', direction: 'expense', enabled: false });
+      expect(res.status).toBe(200);
+    });
+  });
+
+  describe('跨用户隔离', () => {
+    it('otherUid 看不到主用户的流水（空列表）', async () => {
+      const res = await test.request.get('/api/transactions')
+        .set('Authorization', `Bearer ${test.otherToken}`);
+      expect(res.status).toBe(200);
+      expect(res.body.length).toBe(0);
+    });
+
+    it('otherUid 无法修改主用户的流水（404）', async () => {
+      const created = await test.request.post('/api/transactions')
+        .set('Authorization', `Bearer ${test.token}`)
+        .send({ amount: 100, type: '销售收入', date: '2026-08-01' });
+      const res = await test.request.put(`/api/transactions/${created.body.id}`)
+        .set('Authorization', `Bearer ${test.otherToken}`)
+        .send({ amount: 9999 });
+      expect(res.status).toBe(404);
+    });
+
+    it('otherUid 看不到主用户的支出项（空列表）', async () => {
+      const res = await test.request.get('/api/expense-items')
+        .set('Authorization', `Bearer ${test.otherToken}`);
+      expect(res.status).toBe(200);
+      expect(res.body.length).toBe(0);
+    });
+
+    it('otherUid 看不到主用户的支出类型（空列表）', async () => {
+      const res = await test.request.get('/api/expense-types')
+        .set('Authorization', `Bearer ${test.otherToken}`);
+      expect(res.status).toBe(200);
+      expect(res.body.length).toBe(0);
+    });
+  });
+});
