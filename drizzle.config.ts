@@ -6,8 +6,8 @@ import { defineConfig } from 'drizzle-kit';
 
 export default defineConfig({
   dialect: 'postgresql',
-  schema: './drizzle/schema/index.ts',
-  out: './drizzle/migrations',
+  schema: './src/drizzle/schema/index.ts',
+  out: './src/drizzle/migrations',
   dbCredentials: {
     // 复用现有环境变量，优先 DATABASE_URL，否则用独立变量
     url: process.env.DATABASE_URL

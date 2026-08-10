@@ -3,7 +3,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { Response, Request } from 'express';
-import { ok, fail400, fail404, failErr, numOf, daysSince, buildTxFilter, fmtCny } from '../../../routes/lib/helpers';
+import { ok, fail400, fail404, failErr, numOf, daysSince, buildTxFilter, fmtCny } from '../../../src/routes/lib/helpers';
 
 describe('lib/helpers', () => {
   function mockRes(): Response {

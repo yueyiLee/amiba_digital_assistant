@@ -9,7 +9,7 @@ import {
 } from '../../setup';
 import {
   listUsers, usernameExists, createUser, updateUser, resetPassword, deleteUser,
-} from '../../../drizzle/queries/users.queries';
+} from '../../../src/drizzle/queries/users.queries';
 import bcrypt from 'bcryptjs';
 
 describe('queries/users', () => {

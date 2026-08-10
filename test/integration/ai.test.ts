@@ -1,7 +1,7 @@
 /**
  * test/integration/ai.test.ts — AI 对话路由集成测试
  *
- * 通过 vi.mock 模拟 ai/engine.ts（converse / converseStream），
+ * 通过 vi.mock 模拟 src/ai/engine.ts（converse / converseStream），
  * 避免真实调用外部 LLM API。覆盖：
  * - 认证边界（401）
  * - 参数校验（缺少 messages → 400）
@@ -14,7 +14,7 @@ import { bootstrapIntegrationTest, type TestCtx } from '../helpers/integration';
 import { teardownTestApp, type TestAppContext } from '../setup';
 
 // 必须在导入 server/routes 之前 mock（vi.mock 自动提升到文件顶部）
-vi.mock('../../ai/engine', () => ({
+vi.mock('../../src/ai/engine', () => ({
   converse: vi.fn(async () => ({ reply: '模拟回复：你好，我是 AI 助手', toolCallsSummary: [] })),
   converseStream: vi.fn(async (
     _messages: unknown,

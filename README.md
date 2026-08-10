@@ -127,7 +127,7 @@ test/
 ### 说明
 
 - **独立数据库**：每个测试文件使用独立的 PGlite 内存实例，互不干扰；测试串行执行（`fileParallelism: false`）以避免内存压力
-- **共享 schema**：测试通过 `drizzle-orm/pglite/migrator` 执行 `drizzle/migrations/` 下同一份迁移 SQL，与生产建表逻辑一致
+- **共享 schema**：测试通过 `drizzle-orm/pglite/migrator` 执行 `src/drizzle/migrations/` 下同一份迁移 SQL，与生产建表逻辑一致
 - **实例注入**：测试通过 `setTestDb()` 注入 PGlite 实例，业务查询层无感知即可复用同一套逻辑
 - **覆盖率**：仅统计业务代码（路由、Drizzle 查询层、中间件、AI、server），阈值设定为行 70% / 语句 70% / 函数 60% / 分支 50%
 
@@ -331,11 +331,11 @@ LLM_MODEL=deepseek-chat
 ```
 用户输入 → 前端 ai-chat.js → POST /api/ai/chat (SSE)
                                     ↓
-                           ai/engine.ts (调度循环)
+                           src/ai/engine.ts (调度循环)
                               ↓               ↑
-                      ai/llm-client.ts   ai/tools.ts (25+ 工具)
+                      src/ai/llm-client.ts   src/ai/tools.ts (25+ 工具)
                       (调用 LLM API)         ↓
-                                        ai/api-client.ts
+                                        src/ai/api-client.ts
                                         (调用已有 /api/* 路由)
                                              ↓
                                         Express 路由层

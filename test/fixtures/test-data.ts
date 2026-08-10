@@ -28,23 +28,23 @@
  * - seedTestData(db, uid, otherUid?): 返回测试上下文 { uid, otherUid, ...ids }
  */
 import { sql } from 'drizzle-orm';
-import type { DrizzleDb } from '../../drizzle/db';
-import { users } from '../../drizzle/schema/users';
-import { customers } from '../../drizzle/schema/customers';
-import { products } from '../../drizzle/schema/products';
-import { inventory } from '../../drizzle/schema/inventory';
-import { contracts, contractItems, contractServices } from '../../drizzle/schema/contracts';
-import { services } from '../../drizzle/schema/services';
-import { employees, employeeStatusHistory } from '../../drizzle/schema/employees';
-import { workHours } from '../../drizzle/schema/work-hours';
-import { salaries } from '../../drizzle/schema/salaries';
-import { transactions } from '../../drizzle/schema/transactions';
-import { settings } from '../../drizzle/schema/settings';
-import { categories } from '../../drizzle/schema/categories';
-import { expenseItems } from '../../drizzle/schema/expense-items';
-import { expenseTypes } from '../../drizzle/schema/expense-types';
+import type { DrizzleDb } from '../../src/drizzle/db';
+import { users } from '../../src/drizzle/schema/users';
+import { customers } from '../../src/drizzle/schema/customers';
+import { products } from '../../src/drizzle/schema/products';
+import { inventory } from '../../src/drizzle/schema/inventory';
+import { contracts, contractItems, contractServices } from '../../src/drizzle/schema/contracts';
+import { services } from '../../src/drizzle/schema/services';
+import { employees, employeeStatusHistory } from '../../src/drizzle/schema/employees';
+import { workHours } from '../../src/drizzle/schema/work-hours';
+import { salaries } from '../../src/drizzle/schema/salaries';
+import { transactions } from '../../src/drizzle/schema/transactions';
+import { settings } from '../../src/drizzle/schema/settings';
+import { categories } from '../../src/drizzle/schema/categories';
+import { expenseItems } from '../../src/drizzle/schema/expense-items';
+import { expenseTypes } from '../../src/drizzle/schema/expense-types';
 import { createTestUser } from '../helpers/auth';
-import { DEFAULT_CATEGORIES, DEFAULT_EXPENSE_ITEMS, DEFAULT_EXPENSE_TYPES } from '../../seed';
+import { DEFAULT_CATEGORIES, DEFAULT_EXPENSE_ITEMS, DEFAULT_EXPENSE_TYPES } from '../../src/seed';
 import bcrypt from 'bcryptjs';
 
 // ===== 字典数据 =====

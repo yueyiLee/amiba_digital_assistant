@@ -7,7 +7,7 @@ import {
   setupTestApp, teardownTestApp, seedTestData, getDb,
   type TestAppContext, type TestDataContext,
 } from '../setup';
-import { users } from '../../drizzle/schema/users';
+import { users } from '../../src/drizzle/schema/users';
 import { eq } from 'drizzle-orm';
 
 describe('API /api/customers', () => {

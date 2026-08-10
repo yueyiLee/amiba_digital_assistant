@@ -7,7 +7,7 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
 import { bootstrapIntegrationTest, type TestCtx } from '../helpers/integration';
 import { teardownTestApp, type TestAppContext } from '../setup';
-import wxRoutes from '../../routes/wx';
+import wxRoutes from '../../src/routes/wx';
 
 const WX_APP_ID = 'wx_test_appid';
 const WX_APP_SECRET = 'wx_test_secret';

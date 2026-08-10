@@ -13,14 +13,9 @@ RUN npm install
 
 # 复制源码并编译
 COPY tsconfig.json ./
-COPY server.ts seed.ts logger.ts ./
+COPY src/ ./src/
 COPY scripts/ ./scripts/
-COPY middleware/ ./middleware/
-COPY routes/ ./routes/
-COPY ai/ ./ai/
-COPY types/ ./types/
 COPY public/ ./public/
-COPY drizzle/ ./drizzle/
 RUN npm run build
 
 # ---------- 阶段二：生产 ----------

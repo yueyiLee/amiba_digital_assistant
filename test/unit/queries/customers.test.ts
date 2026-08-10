@@ -10,9 +10,9 @@ import {
 import {
   listCustomers, getCustomerSummary, findCustomerById,
   createCustomer, updateCustomer, deleteCustomer,
-} from '../../../drizzle/queries/customers.queries';
-import { customers } from '../../../drizzle/schema/customers';
-import { transactions } from '../../../drizzle/schema/transactions';
+} from '../../../src/drizzle/queries/customers.queries';
+import { customers } from '../../../src/drizzle/schema/customers';
+import { transactions } from '../../../src/drizzle/schema/transactions';
 
 describe('queries/customers', () => {
   let ctx: TestAppContext;

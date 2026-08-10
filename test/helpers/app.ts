@@ -15,9 +15,9 @@ import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { fileURLToPath } from 'node:url';
 import type { Express } from 'express';
-import { setTestDb, closeDb } from '../../drizzle/db';
-import * as schema from '../../drizzle/schema';
-import { createApp } from '../../server';
+import { setTestDb, closeDb } from '../../src/drizzle/db';
+import * as schema from '../../src/drizzle/schema';
+import { createApp } from '../../src/server';
 
 export interface TestAppContext {
   app: Express;
@@ -33,7 +33,7 @@ export async function setupTestApp(): Promise<TestAppContext> {
   const db = drizzle(pg, { schema });
   // 与生产共用同一份 drizzle-kit 生成的迁移 SQL，保证测试环境 schema 与生产一致。
   // 迁移目录按本文件位置解析，不依赖运行时 cwd（与生产侧 __dirname 的确定性对齐）。
-  const migrationsFolder = fileURLToPath(new URL('../../drizzle/migrations', import.meta.url));
+  const migrationsFolder = fileURLToPath(new URL('../../src/drizzle/migrations', import.meta.url));
   await migrate(db, { migrationsFolder });
   setTestDb(db);
 

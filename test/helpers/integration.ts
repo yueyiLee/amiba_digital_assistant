@@ -4,8 +4,8 @@
 import supertest from 'supertest';
 import { eq } from 'drizzle-orm';
 import type { Express } from 'express';
-import { getDb } from '../../drizzle/db';
-import { users } from '../../drizzle/schema/users';
+import { getDb } from '../../src/drizzle/db';
+import { users } from '../../src/drizzle/schema/users';
 import { generateTestToken } from './auth';
 import { seedTestData, type TestDataContext, setupTestApp, teardownTestApp, type TestAppContext } from '../setup';
 

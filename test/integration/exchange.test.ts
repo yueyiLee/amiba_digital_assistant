@@ -9,7 +9,7 @@ import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } 
 import supertest from 'supertest';
 import { bootstrapIntegrationTest, type TestCtx } from '../helpers/integration';
 import { teardownTestApp, type TestAppContext } from '../setup';
-import exchangeRoutes from '../../routes/exchange';
+import exchangeRoutes from '../../src/routes/exchange';
 
 describe('API /api/exchange', () => {
   let ctx: TestAppContext;

@@ -6,7 +6,7 @@ import {
   setupTestApp, teardownTestApp, seedTestData, getDb,
   type TestAppContext, type TestDataContext,
 } from '../../setup';
-import { productAnalysis } from '../../../routes/lib/helpers';
+import { productAnalysis } from '../../../src/routes/lib/helpers';
 
 describe('lib/analysis.productAnalysis', () => {
   let ctx: TestAppContext;

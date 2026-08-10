@@ -8,7 +8,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import express, { Express, Request, Response } from 'express';
-import { setApp, get, post, put, patch, del } from '../../../ai/api-client';
+import { setApp, get, post, put, patch, del } from '../../../src/ai/api-client';
 
 let app: Express;
 

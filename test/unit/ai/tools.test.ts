@@ -17,9 +17,9 @@ const { apiMock } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../../../ai/api-client', () => apiMock);
+vi.mock('../../../src/ai/api-client', () => apiMock);
 
-import { TOOL_HANDLERS } from '../../../ai/tools';
+import { TOOL_HANDLERS } from '../../../src/ai/tools';
 
 const TOKEN = 'test-token';
 

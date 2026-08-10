@@ -10,9 +10,9 @@ import {
 import {
   listInventory, findInventoryByProduct, findInventoryById,
   createInventory, updateInventory, upsertInventory, deleteInventory, getInventoryValue,
-} from '../../../drizzle/queries/inventory.queries';
-import { inventory } from '../../../drizzle/schema/inventory';
-import { products } from '../../../drizzle/schema/products';
+} from '../../../src/drizzle/queries/inventory.queries';
+import { inventory } from '../../../src/drizzle/schema/inventory';
+import { products } from '../../../src/drizzle/schema/products';
 
 describe('queries/inventory', () => {
   let ctx: TestAppContext;

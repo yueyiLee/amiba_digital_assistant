@@ -12,7 +12,7 @@ import {
   getStatusHistory, getAllStatusHistory, hasStatusHistory, createStatusHistory, updateLatestStatusHistory,
   listWorkHours, findWorkHourById, upsertWorkHour, deleteWorkHour,
   listSalaries, createSalary, deleteSalary,
-} from '../../../drizzle/queries/employees.queries';
+} from '../../../src/drizzle/queries/employees.queries';
 
 describe('queries/employees', () => {
   let ctx: TestAppContext;

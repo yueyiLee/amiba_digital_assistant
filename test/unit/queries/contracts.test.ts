@@ -14,7 +14,7 @@ import {
   createContractService, deleteContractServicesByContract,
   listServices, findServiceByName, findServiceById, createService, updateService, deleteService,
   suggestContracts,
-} from '../../../drizzle/queries/contracts.queries';
+} from '../../../src/drizzle/queries/contracts.queries';
 
 describe('queries/contracts & services', () => {
   let ctx: TestAppContext;

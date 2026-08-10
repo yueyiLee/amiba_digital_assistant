@@ -2,7 +2,7 @@
  * test/unit/ai/prompts.test.ts — AI 系统提示词单元测试
  */
 import { describe, it, expect } from 'vitest';
-import { buildSystemPrompt } from '../../../ai/prompts';
+import { buildSystemPrompt } from '../../../src/ai/prompts';
 
 describe('buildSystemPrompt', () => {
   it('优先使用 displayName', () => {

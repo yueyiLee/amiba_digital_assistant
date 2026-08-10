@@ -9,7 +9,7 @@ import {
   setupTestApp, teardownTestApp, seedTestData, createTestUser, getDb,
   type TestAppContext, type TestDataContext,
 } from '../setup';
-import { users } from '../../drizzle/schema/users';
+import { users } from '../../src/drizzle/schema/users';
 
 describe('API /api/auth', () => {
   let ctx: TestAppContext;

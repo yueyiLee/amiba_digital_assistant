@@ -4,7 +4,7 @@
     "module": "node16",
     "lib": ["ES2020"],
     "outDir": "./dist",
-    "rootDir": "./",
+    "rootDir": "./src",
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
@@ -13,19 +13,20 @@
     "declaration": false,
     "sourceMap": true,
     "moduleResolution": "node16",
-    "typeRoots": ["./node_modules/@types", "./types"],
+    "typeRoots": ["./node_modules/@types", "./src/types"],
     "allowSyntheticDefaultImports": true,
     "noImplicitAny": true,
     "noUnusedLocals": false,
     "noUnusedParameters": false
   },
   "include": [
-    "server.ts",
-    "drizzle/**/*.ts",
-    "middleware/**/*.ts",
-    "routes/**/*.ts",
-    "ai/**/*.ts",
-    "types/**/*.d.ts"
+    "src/server.ts",
+    "src/seed.ts",
+    "src/drizzle/**/*.ts",
+    "src/middleware/**/*.ts",
+    "src/routes/**/*.ts",
+    "src/ai/**/*.ts",
+    "src/types/**/*.d.ts"
   ],
   "exclude": [
     "node_modules",

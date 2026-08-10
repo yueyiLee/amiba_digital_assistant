@@ -11,8 +11,8 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { eq, sql } from 'drizzle-orm';
 import { setupTestApp, teardownTestApp, seedTestData } from './setup';
 import type { TestAppContext } from './setup';
-import { getDb } from '../drizzle/db';
-import { users, customers, products, transactions } from '../drizzle/schema';
+import { getDb } from '../src/drizzle/db';
+import { users, customers, products, transactions } from '../src/drizzle/schema';
 
 describe('基础设施烟测', () => {
   let ctx: TestAppContext;
@@ -42,7 +42,7 @@ describe('基础设施烟测', () => {
       WHERE table_schema = 'public'
     `);
     const tables = (r as any).rows.map((row: { table_name: string }) => row.table_name).sort();
-    // 与 drizzle/migrations/0000_cynical_longshot.sql 建表清单保持一致。
+    // 与 src/drizzle/migrations/0000_cynical_longshot.sql 建表清单保持一致。
     // 官方 pglite migrator 的追踪表位于 drizzle schema，不进入 public 计数。
     expect(tables).toEqual([
       'categories', 'contract_items', 'contract_services', 'contracts', 'customers',

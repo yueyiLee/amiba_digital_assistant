@@ -1,6 +1,6 @@
 # 数据库表结构说明
 
-> 本文件根据 `drizzle/schema/`（Drizzle ORM schema）与 `drizzle/migrations/`（drizzle-kit 迁移 SQL）以及 `routes/` 业务逻辑整理，覆盖系统当前所有 PostgreSQL 表与字段。
+> 本文件根据 `src/drizzle/schema/`（Drizzle ORM schema）与 `src/drizzle/migrations/`（drizzle-kit 迁移 SQL）以及 `src/routes/` 业务逻辑整理，覆盖系统当前所有 PostgreSQL 表与字段。
 >
 > **多租户隔离**：除 `users` 外，所有业务表均含 `owner_id` 列，指向 `users(id)`，实现"一个账号一套数据"的隔离。首次启动会创建 `admin` / `editor` 两个种子账号并各自生成示例数据；历史无主数据会迁移归属到 `admin`。
 
@@ -322,5 +322,5 @@ users
 
 1. **连接池**：创建 pg 连接池（`DATABASE_URL` 或 `PG_*` 环境变量）
 2. **Drizzle 实例**：`initDrizzleDb(pool)` 初始化 `drizzle/db.ts` 单例
-3. **迁移**：`runMigrations(pool)` 执行 `drizzle/migrations/` 下的 drizzle-kit 迁移 SQL（以 `__drizzle_migrations` 表追踪，幂等）
+3. **迁移**：`runMigrations(pool)` 执行 `src/drizzle/migrations/` 下的 drizzle-kit 迁移 SQL（以 `__drizzle_migrations` 表追踪，幂等）
 4. **种子账号**：无用户时创建 `admin`/`editor`，各生成完整示例（`seedForUser(uid, 'full')`）

@@ -9,8 +9,8 @@ import { eq } from 'drizzle-orm';
 import supertest from 'supertest';
 import { bootstrapIntegrationTest, type TestCtx } from '../helpers/integration';
 import { teardownTestApp, type TestAppContext } from '../setup';
-import { getDb } from '../../drizzle/db';
-import { users } from '../../drizzle/schema/users';
+import { getDb } from '../../src/drizzle/db';
+import { users } from '../../src/drizzle/schema/users';
 import bcrypt from 'bcryptjs';
 
 describe('API /api/users (admin-only)', () => {

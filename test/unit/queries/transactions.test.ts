@@ -13,8 +13,8 @@ import {
   listExpenseItems, findExpenseItemByKindName, findExpenseItemById, createExpenseItem, updateExpenseItem, deleteExpenseItem,
   listExpenseTypes, findExpenseTypeById, findExpenseTypeByNameDir, createExpenseType, updateExpenseType, deleteExpenseType,
   deleteAllByOwner,
-} from '../../../drizzle/queries/transactions.queries';
-import { transactions } from '../../../drizzle/schema/transactions';
+} from '../../../src/drizzle/queries/transactions.queries';
+import { transactions } from '../../../src/drizzle/schema/transactions';
 
 describe('queries/transactions', () => {
   let ctx: TestAppContext;

@@ -9,7 +9,7 @@ import {
 } from '../../setup';
 import {
   listProducts, findProductById, createProduct, updateProduct, deleteProduct,
-} from '../../../drizzle/queries/products.queries';
+} from '../../../src/drizzle/queries/products.queries';
 
 describe('queries/products', () => {
   let ctx: TestAppContext;

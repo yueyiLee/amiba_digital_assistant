@@ -6,7 +6,7 @@
   "scripts": {
     "build": "tsc && node scripts/build.js",
     "start": "node dist/server.js",
-    "dev": "tsx watch server.ts",
+    "dev": "tsx watch src/server.ts",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",

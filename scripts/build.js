@@ -18,8 +18,8 @@ if (!fs.existsSync(dstPublic)) {
   fs.cpSync(srcPublic, dstPublic, { recursive: true });
 }
 
-// 2. 复制迁移 SQL → dist/drizzle/migrations
-const srcMigrations = path.join(root, 'drizzle', 'migrations');
+// 2. 复制迁移 SQL → dist/drizzle/migrations（迁移源已随源码移入 src/）
+const srcMigrations = path.join(root, 'src', 'drizzle', 'migrations');
 const dstMigrations = path.join(root, 'dist', 'drizzle', 'migrations');
 if (fs.existsSync(srcMigrations)) {
   fs.mkdirSync(dstMigrations, { recursive: true });

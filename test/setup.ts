@@ -22,5 +22,5 @@ export { createTestUser, generateTestToken, findUser } from './helpers/auth';
 export type { TestUser } from './helpers/auth';
 export { seedTestData } from './fixtures/test-data';
 export type { TestDataContext } from './fixtures/test-data';
-import { getDb } from '../drizzle/db';
+import { getDb } from '../src/drizzle/db';
 export { getDb };

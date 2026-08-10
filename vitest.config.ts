@@ -33,7 +33,7 @@ export default defineConfig({
       // 关闭自动清理：避免在受限环境下删除 coverage 目录触发保护（手工清理即可）
       clean: false,
       cleanOnRerun: false,
-      include: ['routes/**/*.ts', 'drizzle/queries/**/*.ts', 'middleware/**/*.ts', 'ai/**/*.ts', 'server.ts'],
+      include: ['src/routes/**/*.ts', 'src/drizzle/queries/**/*.ts', 'src/middleware/**/*.ts', 'src/ai/**/*.ts', 'src/server.ts'],
       exclude: [
         '**/*.d.ts',
       ],

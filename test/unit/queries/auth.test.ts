@@ -9,9 +9,9 @@ import {
 } from '../../setup';
 import {
   findUserByUsername, findUserById, updatePassword,
-} from '../../../drizzle/queries/auth.queries';
+} from '../../../src/drizzle/queries/auth.queries';
 import bcrypt from 'bcryptjs';
-import { users } from '../../../drizzle/schema/users';
+import { users } from '../../../src/drizzle/schema/users';
 
 describe('queries/auth', () => {
   let ctx: TestAppContext;

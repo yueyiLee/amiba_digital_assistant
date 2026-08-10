@@ -19,19 +19,19 @@ const { mockHandlers } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../../../ai/llm-client', () => ({
+vi.mock('../../../src/ai/llm-client', () => ({
   chat: vi.fn(),
   chatStream: vi.fn(),
   getModel: vi.fn(() => 'mock-model'),
 }));
 
-vi.mock('../../../ai/tools', () => ({
+vi.mock('../../../src/ai/tools', () => ({
   TOOL_DEFINITIONS: [{ type: 'function', function: { name: 'get_customers' } }],
   TOOL_HANDLERS: mockHandlers,
 }));
 
-import { converse, converseStream } from '../../../ai/engine';
-import { chat, chatStream } from '../../../ai/llm-client';
+import { converse, converseStream } from '../../../src/ai/engine';
+import { chat, chatStream } from '../../../src/ai/llm-client';
 
 const mockChat = chat as unknown as ReturnType<typeof vi.fn>;
 const mockChatStream = chatStream as unknown as ReturnType<typeof vi.fn>;

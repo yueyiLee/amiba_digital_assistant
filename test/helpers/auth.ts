@@ -8,8 +8,8 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { eq } from 'drizzle-orm';
-import { users } from '../../drizzle/schema/users';
-import type { DrizzleDb } from '../../drizzle/db';
+import { users } from '../../src/drizzle/schema/users';
+import type { DrizzleDb } from '../../src/drizzle/db';
 
 const TEST_JWT_SECRET = 'test-jwt-secret-for-vitest';
 
