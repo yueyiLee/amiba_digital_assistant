@@ -40,7 +40,7 @@ const Storage = (() => {
   function getTransactionsSync(filter) {
     let list = cached.transactions.slice();
     if (!filter) return list;
-    if (filter.unit && filter.unit !== '全部单元') list = list.filter(t => t.unit === filter.unit);
+    if (filter.unit && filter.unit !== '全公司') list = list.filter(t => t.unit === filter.unit);
     if (filter.type) list = list.filter(t => t.type === filter.type);
     if (filter.startDate) list = list.filter(t => t.date >= filter.startDate);
     if (filter.endDate) list = list.filter(t => t.date <= filter.endDate);

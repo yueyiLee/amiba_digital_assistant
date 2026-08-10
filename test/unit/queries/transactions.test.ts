@@ -54,9 +54,9 @@ describe('queries/transactions', () => {
       expect(list.length).toBeGreaterThan(0);
     });
 
-    it('unit=全部单元 不参与过滤', async () => {
+    it('unit=全公司 不参与过滤', async () => {
       const all = await listTransactions(getDb(), data.uid);
-      const filtered = await listTransactions(getDb(), data.uid, { unit: '全部单元' });
+      const filtered = await listTransactions(getDb(), data.uid, { unit: '全公司' });
       expect(filtered.length).toBe(all.length);
     });
   });

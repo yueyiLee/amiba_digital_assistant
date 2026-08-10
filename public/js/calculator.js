@@ -120,7 +120,7 @@ const Calculator = (() => {
 
   /**
    * 计算全部 15 项指标
-   * @param {string} unitFilter 单元筛选（'全部单元' 或具体单元名）
+   * @param {string} unitFilter 单元筛选（'全公司' 或具体单元名）
    * @param {object} range 时间范围对象 {start, end, label}（由 resolveRange 生成）
    */
   function calculateMetrics(unitFilter, range) {

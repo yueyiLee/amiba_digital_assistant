@@ -9,7 +9,7 @@ const Analysis = (() => {
   const money = (v) => Currency.fmtMoney(v);
   const num0 = (v) => Number(v || 0);
   // 当前时间筛选（页内顶部控件绑定）
-  let curUnit = '全部单元';
+  let curUnit = '全公司';
   let curPeriod = 'month';        // 'month' | 'lastMonth' | 'year' | 'lastYear' | 'custom' —— 模块变量，跨页持久
   let curCustomStart = '';        // 仅当 curPeriod === 'custom' 时使用，'YYYY-MM'
   let curCustomEnd = '';          // 仅当 curPeriod === 'custom' 时使用，'YYYY-MM'
@@ -245,7 +245,7 @@ const Analysis = (() => {
   function syncUnitFilters() {
     const sels = document.querySelectorAll('.ana-unit');
     const units = Storage.getUnitList();
-    const opts = '<option>全部单元</option>' + units.filter(u => u !== '全公司')
+    const opts = '<option>全公司</option>' + units.filter(u => u !== '全公司')
       .map(u => `<option ${u === curUnit ? 'selected' : ''}>${u}</option>`).join('');
     sels.forEach(sel => { if (sel.value !== curUnit || sel.options.length !== units.length) sel.innerHTML = opts; });
   }

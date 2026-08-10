@@ -22,7 +22,7 @@ const Dashboard = (() => {
   function render() {
     const quick = document.getElementById('dashboardPeriodFilter').value || 'month';
     document.getElementById('customRangeWrap').style.display = quick === 'custom' ? 'inline-flex' : 'none';
-    const unitFilter = document.getElementById('dashboardUnitFilter').value || '全部单元';
+    const unitFilter = document.getElementById('dashboardUnitFilter').value || '全公司';
     const range = getRange();
     document.getElementById('trendRangeLabel').textContent = '当前选择：' + range.label;
     const m = Calculator.calculateMetrics(unitFilter, range);
@@ -85,8 +85,8 @@ const Dashboard = (() => {
   function renderUnitFilter() {
     const sel = document.getElementById('dashboardUnitFilter');
     const units = Storage.getUnitList();
-    const cur = sel.value || '全部单元';
-    sel.innerHTML = '<option>全部单元</option>' + units.filter(u => u !== '全公司')
+    const cur = sel.value || '全公司';
+    sel.innerHTML = '<option>全公司</option>' + units.filter(u => u !== '全公司')
       .map(u => `<option ${u === cur ? 'selected' : ''}>${u}</option>`).join('');
   }
 

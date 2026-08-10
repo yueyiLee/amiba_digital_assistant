@@ -140,8 +140,8 @@ describe('lib/helpers', () => {
       expect(f.where).toContain('t.unit=$4');
     });
 
-    it('unit="全部单元" 不参与过滤', () => {
-      const f = buildTxFilter(1, '2026-01-01', '2026-12-31', '全部单元');
+    it('unit="全公司" 不参与过滤', () => {
+      const f = buildTxFilter(1, '2026-01-01', '2026-12-31', '全公司');
       expect(f.params).toEqual([1, '2026-01-01', '2026-12-31']);
     });
 

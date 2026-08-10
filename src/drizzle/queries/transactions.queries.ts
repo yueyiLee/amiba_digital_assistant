@@ -26,7 +26,7 @@ export function listTransactions(
   filters?: { unit?: string; type?: string; startDate?: string; endDate?: string }
 ) {
   const conditions = [eq(transactions.ownerId, ownerId)];
-  if (filters?.unit && filters.unit !== '全部单元') conditions.push(eq(transactions.unit, filters.unit));
+  if (filters?.unit && filters.unit !== '全公司') conditions.push(eq(transactions.unit, filters.unit));
   if (filters?.type) conditions.push(eq(transactions.type, filters.type));
   if (filters?.startDate) conditions.push(sql`${transactions.date} >= ${filters.startDate}`);
   if (filters?.endDate) conditions.push(sql`${transactions.date} <= ${filters.endDate}`);

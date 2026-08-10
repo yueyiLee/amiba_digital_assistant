@@ -37,7 +37,7 @@ export function daysSince(dateStr: string): number {
 }
 
 export function buildTxFilter(ownerId: number, sd: string, ed: string, unit?: string | null): { where: string; params: unknown[] } {
-  const useUnit: boolean = !!(unit && unit !== '全部单元');
+  const useUnit: boolean = !!(unit && unit !== '全公司');
   return {
     where: `t.owner_id=$1 AND t.date BETWEEN $2 AND $3${useUnit ? ' AND t.unit=$4' : ''}`,
     params: useUnit ? [ownerId, sd, ed, unit] : [ownerId, sd, ed],

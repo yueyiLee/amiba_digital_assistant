@@ -26,7 +26,7 @@ export function buildTxFilter(ownerId: number, sd: string, ed: string, unit?: st
   where: ReturnType<typeof and>;
   params: unknown[];
 } {
-  const useUnit = !!(unit && unit !== '全部单元');
+  const useUnit = !!(unit && unit !== '全公司');
   return {
     where: useUnit
       ? and(eq(transactions.ownerId, ownerId), between(transactions.date, sd, ed), eq(transactions.unit, unit!))

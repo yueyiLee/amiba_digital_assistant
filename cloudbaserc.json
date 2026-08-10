@@ -1,5 +1,5 @@
 {
-  "envId": "CLOUD_BASE_ENV_ID",
+  "envId": "tongpinquan-d8g3xhswgfac37c41",
   "version": "2.0",
   "cloudrun": {
     "name": "amoba-prod"

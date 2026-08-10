@@ -829,7 +829,7 @@ const TOOL_HANDLERS = {
 
     // 调用 GET /api/transactions 获取流水
     const query = { startDate, endDate };
-    if (params.unit && params.unit !== '全部单元') query.unit = params.unit;
+    if (params.unit && params.unit !== '全公司') query.unit = params.unit;
     const txResp = await api.get('/api/transactions', query, token);
     if (txResp.status >= 400) {
       return { success: false, message: txResp.data.error || '获取收支数据失败' };
