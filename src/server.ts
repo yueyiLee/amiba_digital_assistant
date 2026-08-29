@@ -16,6 +16,7 @@ ensureJwtSecret();
 
 import express, { Express, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
+import fs from 'fs';
 import path from 'path';
 import { initDb, getStatus, getDiag } from './drizzle/bootstrap.js';
 import authRoutes from './routes/auth.js';
@@ -32,9 +33,33 @@ import { rootLogger, requestLogger } from './logger.js';
  * 测试代码可调用本函数获得 app 实例后通过 supertest 测试，无需监听端口。
  * 默认静态文件路径基于 __dirname，可通过参数覆盖（生产 vs 测试场景）。
  */
+/**
+ * 解析前端静态目录。
+ * build.js 将前端产物复制到 <root>/dist/web-dist（回退 public/）。
+ * server 编译产物位于 <root>/dist/server.js，故 __dirname 通常为 <root>/dist；
+ * 但若在 src/ 下直接运行（ts-node/tsx），__dirname 为 <root>/src。
+ * 这里从 __dirname 沿目录树向上查找首个含 web-dist（或 public）的目录，
+ * 使两种运行方式都能正确定位，避免依赖固定的相对层级。
+ */
+function resolveStaticDir(): string {
+  let dir = __dirname;
+  for (let i = 0; i < 6; i++) {
+    const webDist = path.join(dir, 'web-dist');
+    if (fs.existsSync(webDist)) return webDist;
+    const publicDir = path.join(dir, 'public');
+    if (fs.existsSync(publicDir)) return publicDir;
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  // 兜底：按编译后预期布局（<root>/dist/web-dist）拼接
+  return path.join(__dirname, 'web-dist');
+}
+
 export function createApp(options?: { staticDir?: string }): Express {
   const app: Express = express();
-  const staticDir: string = options?.staticDir || path.join(__dirname, 'public');
+  // 前端构建产物优先使用 web-dist（由 build.js 从 web/ 复制），否则回退 public/ 旧前端
+  const staticDir: string = options?.staticDir || resolveStaticDir();
 
   // 注入 Express app 到 AI apiClient（工具通过它调用已有 RESTful API）
   apiClient.setApp(app);

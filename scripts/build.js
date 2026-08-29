@@ -8,14 +8,35 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { execSync } = require('child_process');
 
 const root = path.join(__dirname, '..');
+const useNpm = fs.existsSync(path.join(root, 'package-lock.json'));
 
-// 1. 复制 public → dist/public（仅当目标不存在时，避免覆盖已存在产物）
-const srcPublic = path.join(root, 'public');
-const dstPublic = path.join(root, 'dist', 'public');
-if (!fs.existsSync(dstPublic)) {
-  fs.cpSync(srcPublic, dstPublic, { recursive: true });
+function run(cmd, cwd) {
+  console.log(`[build] ${cmd}${cwd ? ' (in ' + cwd + ')' : ''}`);
+  execSync(cmd, { cwd: cwd || root, stdio: 'inherit' });
+}
+
+// 1. 构建前端（web/ 独立 Vite 工程），产物复制到 dist/web-dist
+const webDir = path.join(root, 'web');
+const dstWeb = path.join(root, 'dist', 'web-dist');
+if (fs.existsSync(webDir)) {
+  const pm = fs.existsSync(path.join(webDir, 'pnpm-lock.yaml')) ? 'pnpm' : useNpm ? 'npm' : 'npm';
+  if (!fs.existsSync(path.join(webDir, 'node_modules'))) {
+    run(`${pm} install`, webDir);
+  }
+  // 清理前端上次构建产物，避免旧文件残留
+  const webDist = path.join(webDir, 'dist');
+  if (fs.existsSync(webDist)) fs.rmSync(webDist, { recursive: true, force: true });
+  run(`${pm} run build`, webDir);
+  fs.mkdirSync(dstWeb, { recursive: true });
+  fs.cpSync(path.join(webDir, 'dist'), dstWeb, { recursive: true });
+} else {
+  // 无前端工程时回退复制 public
+  if (!fs.existsSync(dstWeb)) {
+    fs.cpSync(path.join(root, 'public'), path.join(root, 'dist', 'public'), { recursive: true });
+  }
 }
 
 // 2. 复制迁移 SQL → dist/drizzle/migrations（迁移源已随源码移入 src/）
