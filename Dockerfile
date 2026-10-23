@@ -1,30 +1,30 @@
 # ============================================================
-# 阿米巴经营数字助手 — CloudBase 云托管 Dockerfile
+# 阿米巴经营数字助手 — Dockerfile（Bun 1.4 运行时）
 # 多阶段构建：编译 TypeScript → 生产镜像
 # ============================================================
 
 # ---------- 阶段一：构建 ----------
-FROM node:22-alpine AS build
+FROM oven/bun:1.4-alpine AS build
 WORKDIR /app
 
 # 先复制依赖清单，利用 Docker 层缓存
-COPY package.json package-lock.json ./
-RUN npm install
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
 
-# 复制源码并编译
+# 复制源码并编译（bun 镜像中无 node 二进制，直接用 bunx/bun 执行构建步骤）
 COPY tsconfig.json ./
 COPY src/ ./src/
 COPY scripts/ ./scripts/
 COPY public/ ./public/
-RUN npm run build
+RUN bunx tsc && bun scripts/build.js
 
 # ---------- 阶段二：生产 ----------
-FROM node:22-alpine AS production
+FROM oven/bun:1.4-alpine AS production
 WORKDIR /app
 
 # 只安装生产依赖
-COPY package.json package-lock.json ./
-RUN npm install --omit=dev
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --production
 
 # 从构建阶段复制编译产物和静态文件
 COPY --from=build /app/dist ./dist
@@ -36,4 +36,4 @@ ENV PORT=3000
 
 EXPOSE 3000
 
-CMD ["node", "dist/server.js"]
+CMD ["bun", "dist/server.js"]
