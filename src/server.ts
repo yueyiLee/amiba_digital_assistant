@@ -34,7 +34,8 @@ import { rootLogger, requestLogger } from './logger.js';
  */
 export function createApp(options?: { staticDir?: string }): Express {
   const app: Express = express();
-  const staticDir: string = options?.staticDir || path.join(__dirname, 'public');
+  // public 目录位于项目根目录：dev 时 __dirname=src，生产构建时 __dirname=dist，均向上一级
+  const staticDir: string = options?.staticDir || path.join(__dirname, '..', 'public');
 
   // 注入 Express app 到 AI apiClient（工具通过它调用已有 RESTful API）
   apiClient.setApp(app);
