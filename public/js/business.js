@@ -987,9 +987,9 @@ const Business = (() => {
       return `<tr>
         <td>${escapeHtml(t.name)}</td>
         <td>${dirLabel(t.direction)}</td>
-        <td>${t.link_customer ? '是' : '否'}</td>
-        <td>${t.link_product ? '是' : '否'}</td>
-        <td>${catLabel(t.link_cat)}</td>
+        <td>${t.linkCustomer ? '是' : '否'}</td>
+        <td>${t.linkProduct ? '是' : '否'}</td>
+        <td>${catLabel(t.linkCat)}</td>
         <td>${t.enabled ? '<span class="badge-ok">启用中</span>' : '<span class="badge-off">已停用</span>'}</td>
         <td>${toggleBtn} ${editBtn} ${delBtn}</td>
       </tr>`;
@@ -1002,9 +1002,9 @@ const Business = (() => {
     const rec = edit ? Storage.getExpenseTypesSync(null, { enabledOnly: false }).find(t => t.id === id) : null;
     if (edit && !rec) return App.toast('类型不存在', 'error');
     const dir = rec ? rec.direction : 'expense';
-    const lc = rec ? !!rec.link_customer : true;
-    const lp = rec ? !!rec.link_product : true;
-    const lcat = rec ? (rec.link_cat || '') : '';
+    const lc = rec ? !!rec.linkCustomer : true;
+    const lp = rec ? !!rec.linkProduct : true;
+    const lcat = rec ? (rec.linkCat || '') : '';
     const body = `
       <div class="form-group"><label class="form-label">收支方向 <span class="req">*</span></label>
         <label class="chk"><input type="radio" name="et-dir" value="expense" ${dir === 'expense' ? 'checked' : ''}> 支出</label>
@@ -1058,8 +1058,8 @@ const Business = (() => {
       // 后端 PUT 要求 name 必填，故带上完整字段
       await API.put('/expense-types/' + id, {
         name: rec.name, direction: rec.direction,
-        link_customer: !!rec.link_customer, link_product: !!rec.link_product,
-        link_cat: rec.link_cat || '', enabled
+        link_customer: !!rec.linkCustomer, link_product: !!rec.linkProduct,
+        link_cat: rec.linkCat || '', enabled
       });
       await Storage.refreshCache();
       renderExpenseTypes();

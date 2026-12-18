@@ -9,11 +9,11 @@ const Entry = (() => {
   const LINKABLE_TYPES = ['材料采购', '委托加工', '现金支出', '销售收入', '现金收入'];
   function isLinkableType(t) { return LINKABLE_TYPES.indexOf(t) >= 0; }
 
-  // 联动规则来自后端 expense_types 配置（link_customer / link_product / link_cat）
+  // 联动规则来自后端 expense_types 配置（linkCustomer / linkProduct / linkCat）
   function getLinkCfg(typeName, dir) {
     const t = Storage.getExpenseTypesSync(dir, { enabledOnly: false }).find(x => x.name === typeName);
     if (!t) return { customer: true, product: true, cat: null };
-    return { customer: !!t.link_customer, product: !!t.link_product, cat: t.link_cat || null };
+    return { customer: !!t.linkCustomer, product: !!t.linkProduct, cat: t.linkCat || null };
   }
 
   // 根据当前方向 + 交易类型，显示/隐藏 客户 / 商品 / 支出项细分 / 关联合同 字段，并填充对应选项
