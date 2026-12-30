@@ -14,7 +14,7 @@ import {
 import { findCustomerById } from '../drizzle/queries/customers.queries.js';
 import { findProductById } from '../drizzle/queries/products.queries.js';
 import { findContractById } from '../drizzle/queries/contracts.queries.js';
-import { ok, fail400, fail404, failErr } from './lib/helpers';
+import { ok, fail400, fail404, failErr, normalizeTransactionType } from './lib/helpers';
 
 const router: Router = express.Router();
 
@@ -28,10 +28,29 @@ router.get('/transactions', async (req: Request, res: Response) => {
     if (cids.length) {
       nameMap = await getContractDisplayNames(getDb(), cids);
     }
+    // 响应统一序列化为下划线字段（与 docs/api-reference.md 及桌面/移动端消费约定一致），
+    // Drizzle 查询层使用小驼峰，不能直接把行对象透传给前端。
     const out = rows.map((r) => ({
-      ...r,
-      contract_display_name: r.contractId ? (nameMap[r.contractId] ? nameMap[r.contractId].display_name : null) : null,
-      contract_direction: r.contractId ? (nameMap[r.contractId] ? nameMap[r.contractId].direction : null) : null,
+      id: r.id,
+      amount: r.amount,
+      type: r.type,
+      unit: r.unit,
+      customer_id: r.customerId ?? null,
+      product_id: r.productId ?? null,
+      contract_id: r.contractId ?? null,
+      date: r.date,
+      note: r.note,
+      category: r.category,
+      owner_id: r.ownerId ?? null,
+      created_at: r.createdAt ?? null,
+      customer_name: r.customerName ?? null,
+      product_name: r.productName ?? null,
+      contract_display_name: r.contractId
+        ? (nameMap[r.contractId] ? nameMap[r.contractId].display_name : null)
+        : null,
+      contract_direction: r.contractId
+        ? (nameMap[r.contractId] ? nameMap[r.contractId].direction : null)
+        : null,
     }));
     ok(res, out);
   } catch (e: unknown) { failErr(res, e); }
@@ -41,6 +60,8 @@ router.post('/transactions', async (req: Request, res: Response) => {
   try {
     const { amount, type, unit, date, customer_id, product_id, note, category, contract_id } = (req.body || {}) as Record<string, unknown>;
     if (amount == null || !type || !date) { fail400(res, '缺少必要字段（金额/类型/日期）'); return; }
+    // 写入边界统一兼容历史类型名（如「销售收入」→「销售开单」），避免旧客户端/AI 写入后被统计漏统
+    const normalizedType = normalizeTransactionType(String(type));
     const db = getDb();
     if (customer_id) {
       const c = await findCustomerById(db, customer_id as number, req.user!.id);
@@ -55,7 +76,7 @@ router.post('/transactions', async (req: Request, res: Response) => {
       if (!co) { fail400(res, '合同不存在或无权访问'); return; }
     }
     const result = await createTransaction(db, {
-      amount: amount as number, type: type as string, unit: (unit as string) || '全公司',
+      amount: amount as number, type: normalizedType, unit: (unit as string) || '全公司',
       customerId: (customer_id as number) || null, productId: (product_id as number) || null,
       contractId: (contract_id as number) || null, date: date as string,
       note: (note as string) || '', category: (category as string) || '', ownerId: req.user!.id,
@@ -85,7 +106,7 @@ router.put('/transactions/:id', async (req: Request, res: Response) => {
     const newContract: unknown = t.contract_id === undefined ? old.contractId : (t.contract_id || null);
     await updateTransaction(db, Number(req.params.id), req.user!.id, {
       amount: t.amount !== undefined ? (t.amount as number) : undefined,
-      type: t.type !== undefined ? (t.type as string) : undefined,
+      type: typeof t.type === 'string' ? normalizeTransactionType(t.type) : (t.type as string | undefined),
       unit: t.unit !== undefined ? (t.unit as string) : undefined,
       customerId: t.customer_id === undefined ? undefined : ((t.customer_id as number) || null),
       productId: t.product_id === undefined ? undefined : ((t.product_id as number) || null),

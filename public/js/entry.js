@@ -6,7 +6,7 @@ const Entry = (() => {
   let direction = 'expense'; // expense / income
 
   // 需要关联合同 + 红字提示的收支类别（按需求文档：仅这几类需要合同关联，杂费/税金等不需要）
-  const LINKABLE_TYPES = ['材料采购', '委托加工', '现金支出', '销售收入', '现金收入'];
+  const LINKABLE_TYPES = ['材料采购', '委托加工', '现金支出', '销售开单', '现金收入'];
   function isLinkableType(t) { return LINKABLE_TYPES.indexOf(t) >= 0; }
 
   // 联动规则来自后端 expense_types 配置（linkCustomer / linkProduct / linkCat）
@@ -43,7 +43,7 @@ const Entry = (() => {
       catSel.innerHTML = '';
     }
 
-    // 关联合同字段：仅「材料采购/委托加工/现金支出/销售收入/现金收入」5 类需要
+    // 关联合同字段：仅「材料采购/委托加工/现金支出/销售开单/现金收入」5 类需要
     // 杂费、税金、其他等类别 → 隐藏合同组 + 清空已选
     const needContract = isLinkableType(type);
     if (contractGroup) contractGroup.style.display = needContract ? '' : 'none';
@@ -503,7 +503,14 @@ const Entry = (() => {
     const customers = Storage.getCustomerOptions();
     const products = Storage.getProductOptions();
     const wantDir = isIncome ? 'sale' : 'purchase';
-    const contracts = Storage.getContractsSync().filter(c => (c.direction || 'sale') === wantDir);
+    const matchedContracts = Storage.getContractsSync().filter(c => (c.direction || 'sale') === wantDir);
+    // 当前已关联合同若方向与收支方向不匹配（历史数据），也要补进下拉，否则无法回填、保存时会被误清空
+    const currentContract = rec.contract_id
+      ? Storage.getContractsSync().find(c => c.id === rec.contract_id)
+      : null;
+    const contracts = (currentContract && !matchedContracts.some(c => c.id === currentContract.id))
+      ? [currentContract].concat(matchedContracts)
+      : matchedContracts;
 
     const body = `
       <div class="form-group"><label class="form-label">交易类型 <span class="req">*</span></label>
@@ -565,13 +572,22 @@ const Entry = (() => {
         catGroup.style.display = '';
         document.getElementById('e-catLabel').textContent = (cfg.cat === 'processing' ? '加工类别' : '杂费类别');
         const items = Storage.getExpenseItemsSync(cfg.cat);
-        catSel.innerHTML = items.length
+        const inPreset = items.some(i => i.name === rec.category);
+        // 保留记录当前类别：为空时给“不选择”占位；不在预设列表（历史/停用值）时补当前值选项，
+        // 避免下拉默认选中第一项，保存时静默写错类别
+        const keepOpt = rec.category && !inPreset
+          ? `<option value="${escapeHtml(rec.category)}" selected>${escapeHtml(rec.category)}（当前值）</option>`
+          : (!rec.category ? '<option value="" selected>— 不选择 —</option>' : '');
+        catSel.innerHTML = keepOpt + (items.length
           ? items.map(i => `<option value="${escapeHtml(i.name)}"${i.name === rec.category ? ' selected' : ''}>${escapeHtml(i.name)}</option>`).join('')
-          : '<option value="">（暂无可选类别）</option>';
+          : '<option value="">（暂无可选类别）</option>');
       } else {
         catGroup.style.display = 'none';
         catSel.innerHTML = '';
       }
+      // 关联合同仅白名单交易类型可编辑（与录入表单一致）；其余类型隐藏，避免出现“选了合同保存却不生效”的假控件
+      const contractGroup = document.getElementById('e-contractGroup');
+      if (contractGroup) contractGroup.style.display = isLinkableType(type) ? '' : 'none';
     };
     applyEditLinkage();
     document.getElementById('e-type').addEventListener('change', applyEditLinkage);
@@ -595,7 +611,7 @@ const Entry = (() => {
     const rec = Storage.getTransactionsSync().find(t => t.id === id);
     if (!rec) return App.toast('记录不存在', 'error');
     // 兜底校验：非白名单类别不允许弹关联弹窗
-    if (!isLinkableType(rec.type)) return App.toast('该类别无需关联合同（仅材料采购/委托加工/现金支出/销售收入/现金收入需要）', 'error');
+    if (!isLinkableType(rec.type)) return App.toast('该类别无需关联合同（仅材料采购/委托加工/现金支出/销售开单/现金收入需要）', 'error');
     const isIncome = rec.amount > 0;
     const dir = isIncome ? 'sale' : 'purchase';
     try {

@@ -26,6 +26,22 @@ export const numOf = (v: unknown): number => {
   return Number.isFinite(n) ? n : 0;
 };
 
+/**
+ * 历史收支类型名 → 现行标准类型名。
+ * 0001 迁移只清洗存量数据；迁移部署后旧客户端、直连 API 或未遵循提示词的 AI
+ * 仍可能写入旧名，需在唯一写入边界（POST/PUT /api/transactions，AI 工具经内部
+ * HTTP 走同一路由）统一归一化，避免流水被读取侧的新名白名单静默漏统。
+ */
+const TRANSACTION_TYPE_ALIASES: Record<string, string> = {
+  销售收入: '销售开单',
+  缴纳税金: '税金',
+};
+
+export function normalizeTransactionType(type: string): string {
+  const name = type.trim();
+  return TRANSACTION_TYPE_ALIASES[name] ?? name;
+}
+
 export function daysSince(dateStr: string): number {
   if (!dateStr) return 0;
   const parts: number[] = String(dateStr).split('-').map(Number);

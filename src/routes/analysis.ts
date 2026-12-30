@@ -21,14 +21,13 @@ const router: Router = express.Router();
 
 /* ========== 交易类型常量（PRD v2.1 统一口径） ========== */
 const T = {
-  SALES: '销售收入',
+  SALES: '销售开单',
   CASH_IN: '现金收入',
   OTHER_IN: '其他收入',
   MATERIAL: '材料采购',
   PROCESS: '委托加工',
   MISC: '杂费支出',
   TAX: '税金',
-  DUTY: '缴纳税金',
   CASH_OUT: '现金支出',
 } as const;
 
@@ -69,7 +68,9 @@ async function cockpitAnalysis(ownerId: number, sd: string, ed: string, unit?: s
   const taxCost: number = absAmt[T.TAX] || 0;
   const receivable: number = salesIncome - cashIncome;
   const addedValue: number = totalIncome - consumeCost - miscCost;
-  const totalExpense: number = materialCost + processCost + miscCost + taxCost;
+  // 总支出按全部支出流水（amount<0）汇总，包含现金支出及用户自定义支出类型，
+  // 与 /analysis/daily-trend 的 expenseCompose 合计口径保持一致
+  const totalExpense: number = typeRows.reduce((sum, r) => sum + numOf(r.expenseAmt), 0);
   const payable: number = totalExpense - cashExpense;
 
   const smk: string = String(sd).slice(0, 7), emk: string = String(ed).slice(0, 7);
@@ -185,7 +186,8 @@ async function overviewAnalysis(ownerId: number, sd: string, ed: string, unit?: 
   const taxCost: number = absAmt['税金'] || 0;
   const receivable: number = salesIncome - cashIncome;
   const addedValue: number = totalIncome - consumeCost - miscCost;
-  const totalExpense: number = materialCost + processCost + miscCost + taxCost;
+  // 总支出按全部支出流水（amount<0）汇总，包含现金支出及用户自定义支出类型
+  const totalExpense: number = typeRows.reduce((sum, r) => sum + numOf(r.expenseAmt), 0);
 
   const smk: string = String(sd).slice(0, 7), emk: string = String(ed).slice(0, 7);
   const salaryRow = await getSalaryHoursAgg(db, ownerId, smk, emk);
@@ -546,57 +548,68 @@ router.get('/analysis/contract', async (req: Request, res: Response) => {
 
 /* ========== 费用分析（PRD v2.1 §7） ========== */
 
-/** 分类名 → 前端色键映射 */
+/** 分类名 → 前端色键映射（未命中的类型统一 gray，含现金支出/用户自定义类型） */
 const EXPENSE_COLOR_MAP: Record<string, string> = {
   [T.MATERIAL]: 'blue',
   [T.PROCESS]: 'orange',
   [T.MISC]: 'purple',
-  [T.DUTY]: 'red',
+  [T.TAX]: 'red',
 };
+
+/** 月度费用趋势桶：四大成本 + 其他支出（现金支出/自定义类型） */
+interface ExpenseMonthBucket {
+  material: number
+  process: number
+  misc: number
+  tax: number
+  other: number
+  total: number
+}
 
 async function expenseAnalysis(ownerId: number, sd: string, ed: string) {
   const db = getDb();
 
-  // 并行获取构成 + 月度分类趋势
+  // 并行获取构成 + 月度分类趋势（两者均按 amount<0 全量聚合，不含类型白名单）
   const [composeRows, trendRows] = await Promise.all([
     getExpenseCompose(db, ownerId, sd, ed),
     getMonthlyExpenseByType(db, ownerId, sd, ed),
   ]);
 
-  // ---- KPI：从 compose 提取五大指标 ----
+  // ---- KPI：四大成本 + 其他支出，总费用为全量支出口径 ----
   const catMap: Record<string, number> = {};
   composeRows.forEach((r) => { catMap[r.name as string] = numOf(r.amount); });
   const material: number = catMap[T.MATERIAL] || 0;
   const process: number = catMap[T.PROCESS] || 0;
   const misc: number = catMap[T.MISC] || 0;
-  const tax: number = catMap[T.DUTY] || 0;
-  const total: number = material + process + misc + tax;
+  const tax: number = catMap[T.TAX] || 0;
+  // 总费用 = 费用构成全部类型合计（含现金支出及用户手动新增的支出类型）
+  const total: number = composeRows.reduce((sum, r) => sum + numOf(r.amount), 0);
+  // 其他支出 = 总费用 − 四大成本，即「现金支出」与全部自定义支出类型之和
+  const other: number = total - material - process - misc - tax;
 
-  // ---- 月度趋势：pivot 行 → 按月份合并分类 ----
-  const monthMap: Record<string, { material: number; process: number; misc: number; tax: number }> = {};
+  // ---- 月度趋势：pivot 行 → 按月份合并分类（非四大成本的支出归入 other） ----
+  const monthMap: Record<string, ExpenseMonthBucket> = {};
   trendRows.forEach((r) => {
     const m: string = r.month as string;
     const t: string = r.type as string;
     const amt: number = numOf(r.amount);
-    if (!monthMap[m]) monthMap[m] = { material: 0, process: 0, misc: 0, tax: 0 };
-    if (t === T.MATERIAL) monthMap[m].material += amt;
-    else if (t === T.PROCESS) monthMap[m].process += amt;
-    else if (t === T.MISC) monthMap[m].misc += amt;
-    else if (t === T.DUTY) monthMap[m].tax += amt;
+    if (!monthMap[m]) {
+      monthMap[m] = { material: 0, process: 0, misc: 0, tax: 0, other: 0, total: 0 };
+    }
+    const bucket = monthMap[m];
+    bucket.total += amt;
+    if (t === T.MATERIAL) bucket.material += amt;
+    else if (t === T.PROCESS) bucket.process += amt;
+    else if (t === T.MISC) bucket.misc += amt;
+    else if (t === T.TAX) bucket.tax += amt;
+    else bucket.other += amt;
   });
 
   const trend = Object.entries(monthMap)
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([month, cats]) => ({
-      month,
-      material: cats.material,
-      process: cats.process,
-      misc: cats.misc,
-      tax: cats.tax,
-      total: cats.material + cats.process + cats.misc + cats.tax,
-    }));
+    .map(([month, cats]) => ({ month, ...cats }));
 
-  // ---- 费用构成（环形图） ----
+  // ---- 费用构成（环形图，逐类型返回，未知类型 color_key=gray） ----
   const compose = composeRows.map((r) => ({
     name: r.name as string,
     amount: numOf(r.amount),
@@ -604,7 +617,7 @@ async function expenseAnalysis(ownerId: number, sd: string, ed: string) {
   }));
 
   return {
-    kpi: { total, material, process, misc, tax },
+    kpi: { total, material, process, misc, tax, other },
     trend,
     compose,
   };

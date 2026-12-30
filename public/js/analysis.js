@@ -114,7 +114,7 @@ const Analysis = (() => {
     const recvByCustomer = {};
     txs.forEach(t => {
       if (!t.customer_id) return;
-      if (t.type === '销售收入') recvByCustomer[t.customer_id] = (recvByCustomer[t.customer_id] || 0) + num0(t.amount);
+      if (t.type === '销售开单') recvByCustomer[t.customer_id] = (recvByCustomer[t.customer_id] || 0) + num0(t.amount);
       if (t.type === '现金收入') recvByCustomer[t.customer_id] = (recvByCustomer[t.customer_id] || 0) - num0(t.amount);
     });
     // 商品销售/成本/毛利率（用真实流水口径）
@@ -285,7 +285,7 @@ const Analysis = (() => {
       const cid = t.customer_id;
       if (!cid || !byId[cid]) return;
       const r = byId[cid];
-      if (t.type === '销售收入') r.sale += num0(t.amount);
+      if (t.type === '销售开单') r.sale += num0(t.amount);
       if (t.type === '现金收入') r.cash += num0(t.amount);
       r.recv = r.sale - r.cash;
       if (t.date > r.lastDate) r.lastDate = t.date;
@@ -342,7 +342,7 @@ const Analysis = (() => {
       const pid = t.product_id;
       if (!pid || !byId[pid]) return;
       const r = byId[pid];
-      if (t.type === '销售收入') r.sale += num0(t.amount);
+      if (t.type === '销售开单') r.sale += num0(t.amount);
       if (t.type === '材料采购') r.cost += Math.abs(num0(t.amount));
     });
     Object.keys(byId).forEach(pid => {
@@ -514,28 +514,33 @@ const Analysis = (() => {
   // ========== 7. 费用分析 ==========
   function renderExpense() {
     const txs = Storage.getTransactionsSync({ unit: curUnit, startDate: getRange().start, endDate: getRange().end });
-    // 月度趋势
+    // 月度趋势：支出以 amount<0 为准（全量口径，含现金支出与用户自定义类型）
     const buckets = {};
-    txs.filter(t => num0(t.amount) < 0 || ['材料采购', '委托加工', '杂费支出', '税金'].includes(t.type))
+    txs.filter(t => num0(t.amount) < 0)
       .forEach(t => {
         const m = (t.date || '').slice(0, 7);
         if (!m) return;
-        if (!buckets[m]) buckets[m] = { month: m, mat: 0, proc: 0, misc: 0, tax: 0 };
+        if (!buckets[m]) buckets[m] = { month: m, mat: 0, proc: 0, misc: 0, tax: 0, other: 0 };
         const v = Math.abs(num0(t.amount));
         if (t.type === '材料采购') buckets[m].mat += v;
-        if (t.type === '委托加工') buckets[m].proc += v;
-        if (t.type === '杂费支出') buckets[m].misc += v;
-        if (t.type === '税金') buckets[m].tax += v;
+        else if (t.type === '委托加工') buckets[m].proc += v;
+        else if (t.type === '杂费支出') buckets[m].misc += v;
+        else if (t.type === '税金') buckets[m].tax += v;
+        else buckets[m].other += v;
       });
     const months = Object.keys(buckets).sort();
     const totalMat = months.reduce((s, m) => s + buckets[m].mat, 0);
     const totalProc = months.reduce((s, m) => s + buckets[m].proc, 0);
     const totalMisc = months.reduce((s, m) => s + buckets[m].misc, 0);
     const totalTax = months.reduce((s, m) => s + buckets[m].tax, 0);
-    $('expTotal').textContent = money(totalMat + totalProc + totalMisc + totalTax);
+    const totalOther = months.reduce((s, m) => s + buckets[m].other, 0);
+    // 总费用 = 全部支出合计（四大成本 + 其他支出）
+    $('expTotal').textContent = money(totalMat + totalProc + totalMisc + totalTax + totalOther);
     $('expMat').textContent = money(totalMat);
     $('expProc').textContent = money(totalProc);
     $('expMisc').textContent = money(totalMisc);
+    const expOtherEl = $('expOther');
+    if (expOtherEl) expOtherEl.textContent = money(totalOther);
 
     // 简单堆叠条形图（CSS）：每月一行
     const trendLegend = `<div class="trend-legend">
@@ -543,10 +548,11 @@ const Analysis = (() => {
       <span class="tl-item"><span class="tl-dot" style="background:#f59e0b"></span>委托加工</span>
       <span class="tl-item"><span class="tl-dot" style="background:#8b5cf6"></span>杂费支出</span>
       <span class="tl-item"><span class="tl-dot" style="background:#ef4444"></span>税金</span>
+      <span class="tl-item"><span class="tl-dot" style="background:#9AA1AC"></span>其他</span>
     </div>`;
     const trendBody = months.length === 0 ? '<div class="empty-state">暂无费用数据</div>' : months.map(m => {
       const b = buckets[m];
-      const t = b.mat + b.proc + b.misc + b.tax;
+      const t = b.mat + b.proc + b.misc + b.tax + b.other;
       // 注意：HTML 模板里 inline width 写死百分比，鼠标 hover 的高亮用 CSS class 控制 (.seg-hover / .seg-dim)
       // data-name/data-value 供 hover tooltip 读取
       return `<div class="exp-month-row">
@@ -556,6 +562,7 @@ const Analysis = (() => {
           <div class="exp-seg proc" style="width:${(b.proc / t * 100).toFixed(0)}%" data-name="委托加工" data-value="${b.proc}"></div>
           <div class="exp-seg misc" style="width:${(b.misc / t * 100).toFixed(0)}%" data-name="杂费支出" data-value="${b.misc}"></div>
           <div class="exp-seg tax" style="width:${(b.tax / t * 100).toFixed(0)}%" data-name="税金" data-value="${b.tax}"></div>
+          <div class="exp-seg other" style="width:${(b.other / t * 100).toFixed(0)}%;background:#9AA1AC" data-name="其他支出（现金/自定义类型）" data-value="${b.other}"></div>
         </div>
         <div class="exp-month-val">${money(t)}</div>
       </div>`;
@@ -568,6 +575,7 @@ const Analysis = (() => {
       { name: '委托加工', value: totalProc, color: '#f59e0b' },
       { name: '杂费支出', value: totalMisc, color: '#8b5cf6' },
       { name: '税金',     value: totalTax, color: '#ef4444' },
+      { name: '其他支出（现金/自定义类型）', value: totalOther, color: '#9AA1AC' },
     ].filter(s => s.value > 0);
     const tot = segs.reduce((s, x) => s + x.value, 0) || 1;
     // viewBox 放大到 320；外径 130、内径 82（环形宽度 48px），文字字号更大
@@ -607,7 +615,7 @@ const Analysis = (() => {
     const cashIn = txs.filter(t => t.type === '现金收入').reduce((s, t) => s + num0(t.amount), 0);
     const cashOut = txs.filter(t => t.type === '现金支出').reduce((s, t) => s + Math.abs(num0(t.amount)), 0);
     const net = cashIn - cashOut;
-    const totalRecv = txs.filter(t => t.type === '销售收入').reduce((s, t) => s + num0(t.amount), 0)
+    const totalRecv = txs.filter(t => t.type === '销售开单').reduce((s, t) => s + num0(t.amount), 0)
                   - cashIn;
     $('cashIn').textContent = money(cashIn);
     $('cashOut').textContent = money(cashOut);
@@ -653,7 +661,7 @@ const Analysis = (() => {
     const recv = {};
     txs.forEach(t => {
       if (!t.customer_id) return;
-      if (t.type === '销售收入') recv[t.customer_id] = (recv[t.customer_id] || 0) + num0(t.amount);
+      if (t.type === '销售开单') recv[t.customer_id] = (recv[t.customer_id] || 0) + num0(t.amount);
       if (t.type === '现金收入') recv[t.customer_id] = (recv[t.customer_id] || 0) - num0(t.amount);
     });
     const aging = [];
@@ -661,7 +669,7 @@ const Analysis = (() => {
       const ar = recv[cid];
       if (ar <= 0) return;
       // 最近一次销售日期作为账龄起点（粗略）
-      const lastSale = txs.filter(t => t.customer_id == cid && t.type === '销售收入')
+      const lastSale = txs.filter(t => t.customer_id == cid && t.type === '销售开单')
         .reduce((mx, t) => t.date > mx ? t.date : mx, '1970-01-01');
       const days = lastSale ? Math.floor((today - new Date(lastSale)) / 86400000) : 0;
       const c = customers.find(x => String(x.id) === String(cid));

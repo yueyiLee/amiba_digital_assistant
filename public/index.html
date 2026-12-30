@@ -171,11 +171,11 @@
           <div class="sub-group">
             <div class="sub-label income-label">收入类</div>
             <div class="metric-grid row5">
-              <div class="metric-card"><div class="m-name">销售收入</div><div class="m-value positive" id="m-sales">¥ 0</div><div class="m-sub">本期销售</div></div>
+              <div class="metric-card"><div class="m-name">销售开单</div><div class="m-value positive" id="m-sales">¥ 0</div><div class="m-sub">本期开单金额</div></div>
               <div class="metric-card"><div class="m-name">现金收入</div><div class="m-value positive" id="m-cash">¥ 0</div><div class="m-sub">本期现金</div></div>
               <div class="metric-card"><div class="m-name">其他收入</div><div class="m-value positive" id="m-other">¥ 0</div><div class="m-sub">利息/补贴等</div></div>
-              <div class="metric-card"><div class="m-name">总收入</div><div class="m-value positive" id="m-total-income">¥ 0</div><div class="m-sub">销售+现金+其他</div></div>
-              <div class="metric-card"><div class="m-name">应收款</div><div class="m-value recv-amt" id="m-receivable">¥ 0</div><div class="m-sub">销售-现金</div></div>
+              <div class="metric-card"><div class="m-name">总收入</div><div class="m-value positive" id="m-total-income">¥ 0</div><div class="m-sub">开单+现金+其他</div></div>
+              <div class="metric-card"><div class="m-name">应收款</div><div class="m-value recv-amt" id="m-receivable">¥ 0</div><div class="m-sub">开单-现金</div></div>
             </div>
           </div>
           <div class="sub-group">
@@ -184,10 +184,10 @@
               <div class="metric-card"><div class="m-name">材料采购支出</div><div class="m-value negative" id="m-material">¥ 0</div></div>
               <div class="metric-card"><div class="m-name">委托加工支出</div><div class="m-value negative" id="m-process">¥ 0</div></div>
               <div class="metric-card"><div class="m-name">杂费支出</div><div class="m-value negative" id="m-misc">¥ 0</div></div>
-              <div class="metric-card"><div class="m-name">缴纳税金</div><div class="m-value negative" id="m-tax">¥ 0</div></div>
+              <div class="metric-card"><div class="m-name">税金</div><div class="m-value negative" id="m-tax">¥ 0</div></div>
             </div>
             <div class="metric-grid row3">
-              <div class="metric-card"><div class="m-name">总支出</div><div class="m-value negative" id="m-total-expense">¥ 0</div><div class="m-sub">材料+加工+杂费+税金</div></div>
+              <div class="metric-card"><div class="m-name">总支出</div><div class="m-value negative" id="m-total-expense">¥ 0</div><div class="m-sub">全部支出（含现金及自定义类型）</div></div>
               <div class="metric-card"><div class="m-name">现金支出</div><div class="m-value negative" id="m-cash-expense">¥ 0</div><div class="m-sub">本期付现</div></div>
               <div class="metric-card"><div class="m-name">应付款</div><div class="m-value negative" id="m-payable">¥ 0</div><div class="m-sub">总支出-现金支出</div></div>
             </div>
@@ -257,16 +257,16 @@
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <select class="form-select ana-unit" style="width:auto;"><option>全公司</option></select>
             <select class="form-select ana-period" style="width:auto;"></select>
-            <span id="analysisCustomWrap" style="display:none;align-items:center;gap:6px;">
-              <input type="month" class="form-input" id="analysisStartMonth" style="width:auto;">
+            <span class="ana-custom-wrap" style="display:none;align-items:center;gap:6px;">
+              <input type="month" class="form-input ana-start" style="width:auto;">
               <span class="text-muted">至</span>
-              <input type="month" class="form-input" id="analysisEndMonth" style="width:auto;">
+              <input type="month" class="form-input ana-end" style="width:auto;">
             </span>
           </div>
         </div>
         <!-- KPI -->
         <div class="metric-grid row3" style="margin-bottom:12px;">
-          <div class="metric-card highlight"><div class="m-name">本期销售收入</div><div class="m-value" id="anaSales">¥ 0</div></div>
+          <div class="metric-card highlight"><div class="m-name">本期销售开单</div><div class="m-value" id="anaSales">¥ 0</div></div>
           <div class="metric-card"><div class="m-name">本期应收款</div><div class="m-value" id="anaRecv">¥ 0</div></div>
           <div class="metric-card highlight"><div class="m-name">本期附加价值</div><div class="m-value" id="anaAdded">¥ 0</div></div>
           <div class="metric-card"><div class="m-name">单位时间附加价值</div><div class="m-value" id="anaUnitAdded">¥ 0/h</div></div>
@@ -450,11 +450,12 @@
             </span>
           </div>
         </div>
-        <div class="metric-grid row4">
-          <div class="metric-card highlight"><div class="m-name">总费用</div><div class="m-value" id="expTotal">¥ 0</div></div>
+        <div class="metric-grid row5">
+          <div class="metric-card highlight"><div class="m-name">总费用</div><div class="m-value" id="expTotal">¥ 0</div><div class="m-sub">全部支出（含现金/自定义）</div></div>
           <div class="metric-card"><div class="m-name">材料采购</div><div class="m-value" id="expMat">¥ 0</div></div>
           <div class="metric-card"><div class="m-name">委托加工</div><div class="m-value" id="expProc">¥ 0</div></div>
           <div class="metric-card"><div class="m-name">杂费支出</div><div class="m-value" id="expMisc">¥ 0</div></div>
+          <div class="metric-card"><div class="m-name">其他支出</div><div class="m-value" id="expOther">¥ 0</div><div class="m-sub">现金/自定义类型</div></div>
         </div>
         <div class="ana-two-col">
           <div class="ana-card">
@@ -995,7 +996,7 @@
       <!-- ===== 收支类型设置 ===== -->
       <section class="page-section" id="page-set-types">
         <div class="page-title">收支类型设置</div>
-        <div class="setting-desc" style="margin-bottom:8px;">配置录入时可选的「费用类型」（如材料采购、委托加工、销售收入等）。可自定义增删、启停，并设置每个类型是否关联客户 / 商品 / 加工或杂费细分。历史记录按名称保留，不受启停影响。</div>
+        <div class="setting-desc" style="margin-bottom:8px;">配置录入时可选的「费用类型」（如材料采购、委托加工、销售开单等）。可自定义增删、启停，并设置每个类型是否关联客户 / 商品 / 加工或杂费细分。历史记录按名称保留，不受启停影响。</div>
         <div class="list-toolbar">
           <span class="list-title">收支类型 <span class="text-muted" id="etCount">0</span></span>
           <button class="btn btn-primary btn-sm" id="etAddBtn" onclick="Business.openExpenseTypeModal()">+ 新增类型</button>

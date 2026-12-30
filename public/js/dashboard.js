@@ -154,7 +154,7 @@ const Dashboard = (() => {
 
     // 收入构成（所选时间段）
     const incomeData = [
-      { label: '销售收入', value: txs.filter(t => t.type === '销售收入').reduce((s, t) => s + Math.abs(t.amount), 0) },
+      { label: '销售开单', value: txs.filter(t => t.type === '销售开单').reduce((s, t) => s + Math.abs(t.amount), 0) },
       { label: '现金收入', value: txs.filter(t => t.type === '现金收入').reduce((s, t) => s + Math.abs(t.amount), 0) },
       { label: '其他收入', value: txs.filter(t => t.type === '其他收入').reduce((s, t) => s + Math.abs(t.amount), 0) }
     ].filter(d => d.value > 0);

@@ -49,7 +49,7 @@ export const DEFAULT_EXPENSE_TYPES: [string, string, boolean, boolean, string][]
   ['杂费支出', 'expense', false, false, 'misc'],
   ['税金', 'expense', false, false, ''],
   ['现金支出', 'expense', true, true, ''],
-  ['销售收入', 'income', true, true, ''],
+  ['销售开单', 'income', true, true, ''],
   ['现金收入', 'income', true, true, ''],
   ['其他收入', 'income', true, true, ''],
 ];
@@ -93,7 +93,7 @@ export async function seedForUser(uid: number, mode: 'full' | 'sample'): Promise
 
   if (!full) {
     const txns: SeedTransactionRow[] = [
-      { amount: 1280, type: '销售收入', unit: '全公司', customerId: c1, date: d(2), note: '示例销售尾款' },
+      { amount: 1280, type: '销售开单', unit: '全公司', customerId: c1, date: d(2), note: '示例销售尾款' },
       { amount: -8500, type: '材料采购', unit: '生产部', customerId: c2, date: d(3), note: '示例面料采购' },
       { amount: -120, type: '杂费支出', unit: '全公司', customerId: null, date: d(4), note: '示例快递费' },
     ];
@@ -129,9 +129,9 @@ export async function seedForUser(uid: number, mode: 'full' | 'sample'): Promise
   await seedWorkHours(db, uid, empIds, hours, ym);
 
   const txns: SeedTransactionRow[] = [
-    { amount: 1280, type: '销售收入', unit: '全公司', customerId: c1, date: d(2), note: '面料订单尾款' },
-    { amount: 4500, type: '销售收入', unit: '销售部', customerId: c2, date: d(5), note: '成衣批发' },
-    { amount: 3200, type: '销售收入', unit: '销售部', customerId: c3, date: d(8), note: '贸易出货' },
+    { amount: 1280, type: '销售开单', unit: '全公司', customerId: c1, date: d(2), note: '面料订单尾款' },
+    { amount: 4500, type: '销售开单', unit: '销售部', customerId: c2, date: d(5), note: '成衣批发' },
+    { amount: 3200, type: '销售开单', unit: '销售部', customerId: c3, date: d(8), note: '贸易出货' },
     { amount: 800, type: '现金收入', unit: '全公司', customerId: null, date: d(10), note: '零散零售' },
     { amount: 2600, type: '其他收入', unit: '全公司', customerId: null, date: d(15), note: '利息收入' },
     { amount: -8500, type: '材料采购', unit: '生产部', customerId: c1, date: d(3), note: '本月面料采购' },

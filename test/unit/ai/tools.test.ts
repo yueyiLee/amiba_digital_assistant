@@ -31,7 +31,7 @@ describe('get_dashboard', () => {
   it('本月看板成功（含工时）', async () => {
     apiMock.get.mockImplementation(async (path: string) => {
       if (path === '/api/transactions') {
-        return { status: 200, data: [{ type: '销售收入', amount: 1000 }, { type: '材料采购', amount: -300 }] };
+        return { status: 200, data: [{ type: '销售开单', amount: 1000 }, { type: '材料采购', amount: -300 }] };
       }
       if (path === '/api/workhours') {
         return { status: 200, data: [{ hours: 100, hourly_rate: 30 }] };
@@ -56,10 +56,10 @@ describe('get_dashboard', () => {
 describe('get_transactions', () => {
   it('按条件过滤并返回记录', async () => {
     apiMock.get.mockResolvedValue({ status: 200, data: [{ id: 1 }, { id: 2 }] });
-    const r = await TOOL_HANDLERS.get_transactions({ type: '销售收入', unit: '销售部' }, TOKEN);
+    const r = await TOOL_HANDLERS.get_transactions({ type: '销售开单', unit: '销售部' }, TOKEN);
     expect(r.success).toBe(true);
     expect((r.data as unknown[]).length).toBe(2);
-    expect(apiMock.get).toHaveBeenCalledWith('/api/transactions', { type: '销售收入', unit: '销售部' }, TOKEN);
+    expect(apiMock.get).toHaveBeenCalledWith('/api/transactions', { type: '销售开单', unit: '销售部' }, TOKEN);
   });
 });
 
@@ -72,7 +72,7 @@ describe('add_transaction', () => {
     });
     apiMock.post.mockResolvedValue({ status: 200, data: { id: 101 } });
     const r = await TOOL_HANDLERS.add_transaction(
-      { amount: 500, type: '销售收入', date: '2026-08-01', customer_name: '张三面料厂', product_name: '纯棉T恤' },
+      { amount: 500, type: '销售开单', date: '2026-08-01', customer_name: '张三面料厂', product_name: '纯棉T恤' },
       TOKEN,
     );
     expect(r.success).toBe(true);
@@ -190,7 +190,7 @@ describe('经营分析摘要 / 设置 / 收支类型', () => {
     apiMock.get.mockResolvedValue({
       status: 200,
       data: [
-        { type: '销售收入', amount: 1000 },
+        { type: '销售开单', amount: 1000 },
         { type: '现金收入', amount: 400 },
         { type: '材料采购', amount: -200 },
       ],

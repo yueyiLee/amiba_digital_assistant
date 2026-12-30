@@ -392,13 +392,13 @@ export async function seedTestData(db: DrizzleDb): Promise<TestDataContext> {
   }
 
   // 9. 收支流水（60 条：覆盖 3 个月，多种类型）
-  const txTypes = ['销售收入', '销售收入', '销售收入', '现金收入', '其他收入',
+  const txTypes = ['销售开单', '销售开单', '销售开单', '现金收入', '其他收入',
                    '材料采购', '材料采购', '委托加工', '杂费支出', '杂费支出', '税金', '现金支出'];
   const units = ['全公司', '销售部', '生产部', '行政部'];
   const txRows = [];
   for (let i = 0; i < 60; i++) {
     const type = txTypes[i % txTypes.length];
-    const isIncome = type === '销售收入' || type === '现金收入' || type === '其他收入';
+    const isIncome = type === '销售开单' || type === '现金收入' || type === '其他收入';
     const base = isIncome ? 1500 : 800;
     const variance = Math.floor(Math.random() * 5000);
     const amount = isIncome ? base + variance : -(base + variance);
@@ -408,7 +408,7 @@ export async function seedTestData(db: DrizzleDb): Promise<TestDataContext> {
       type,
       unit: units[i % units.length],
       customerId: customerIds[custIdx],
-      productId: type === '销售收入' ? productIds[i % productIds.length] : null,
+      productId: type === '销售开单' ? productIds[i % productIds.length] : null,
       contractId: isIncome && i < 30 ? contractIds[i % contractIds.length] : null,
       date: fmtDate(todayAt(Math.floor(i * 1.5))),
       note: `${type} 第 ${i + 1} 笔`,

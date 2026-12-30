@@ -158,7 +158,7 @@ describe('queries/customers', () => {
         name: '临时客户', type: '公司', ownerId: data.uid,
       });
       await getDb().insert(transactions).values({
-        amount: 100, type: '销售收入', unit: '销售部',
+        amount: 100, type: '销售开单', unit: '销售部',
         customerId: r[0].id, date: '2026-01-01', ownerId: data.uid,
       });
       await deleteCustomer(getDb(), r[0].id, data.uid);

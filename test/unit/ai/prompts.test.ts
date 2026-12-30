@@ -25,7 +25,7 @@ describe('buildSystemPrompt', () => {
     const p = buildSystemPrompt('u');
     expect(p).toContain('阿米巴经营');
     expect(p).toContain('附加价值');
-    expect(p).toContain('销售收入');
+    expect(p).toContain('销售开单');
     expect(p).toContain('人民币');
   });
 });

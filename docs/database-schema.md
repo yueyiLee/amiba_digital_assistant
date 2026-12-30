@@ -221,7 +221,7 @@
 |---|---|---|---|
 | `id` | SERIAL | PRIMARY KEY | 主键 |
 | `amount` | REAL | NOT NULL | 金额（正=收入，负=支出） |
-| `type` | TEXT | NOT NULL | 收支类型名称（如"销售收入"/"材料采购"/"委托加工"/"杂费支出"/"税金"） |
+| `type` | TEXT | NOT NULL | 收支类型名称（如"销售开单"/"材料采购"/"委托加工"/"杂费支出"/"税金"） |
 | `unit` | TEXT | DEFAULT '全公司' | 归属部门 / 单元 |
 | `customer_id` | INTEGER | REFERENCES customers(id) ON DELETE SET NULL | 关联客户（收入/采购类必填） |
 | `product_id` | INTEGER | REFERENCES products(id) ON DELETE SET NULL | 关联商品 |
@@ -285,7 +285,7 @@
 | 列名 | 类型 | 约束 / 默认 | 描述 |
 |---|---|---|---|
 | `id` | SERIAL | PRIMARY KEY | 主键 |
-| `name` | TEXT | NOT NULL | 类型名称（如"销售收入"/"材料采购"/"委托加工"/"杂费支出"/"税金"） |
+| `name` | TEXT | NOT NULL | 类型名称（如"销售开单"/"材料采购"/"委托加工"/"杂费支出"/"税金"） |
 | `direction` | TEXT | NOT NULL DEFAULT 'expense' | 方向：`income` 收入 / `expense` 支出 |
 | `link_customer` | BOOLEAN | DEFAULT TRUE | 是否需关联客户 |
 | `link_product` | BOOLEAN | DEFAULT TRUE | 是否需关联商品 |

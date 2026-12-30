@@ -288,7 +288,7 @@
 | 参数 | 类型 | 必填 | 说明 |
 |---|---|---|---|
 | `unit` | string | 否 | 归属部门筛选（如"生产部"），值为"全公司"时不筛选 |
-| `type` | string | 否 | 收支类型筛选（如"销售收入"） |
+| `type` | string | 否 | 收支类型筛选（如"销售开单"） |
 | `startDate` | string | 否 | 起始日期（YYYY-MM-DD） |
 | `endDate` | string | 否 | 结束日期（YYYY-MM-DD） |
 
@@ -298,7 +298,7 @@
   {
     "id": 1,
     "amount": 1280,
-    "type": "销售收入",
+    "type": "销售开单",
     "unit": "全公司",
     "customer_id": 1,
     "product_id": null,
@@ -329,7 +329,7 @@
 | 参数 | 类型 | 必填 | 说明 |
 |---|---|---|---|
 | `amount` | number | 是 | 金额（正数=收入，负数=支出） |
-| `type` | string | 是 | 收支类型（如"销售收入"/"材料采购"/"杂费支出"） |
+| `type` | string | 是 | 收支类型（如"销售开单"/"材料采购"/"杂费支出"） |
 | `date` | string | 是 | 发生日期（YYYY-MM-DD） |
 | `unit` | string | 否 | 归属部门，默认"全公司" |
 | `customer_id` | number | 否 | 关联客户 ID |
@@ -502,7 +502,7 @@
 [
   {
     "id": 1,
-    "name": "销售收入",
+    "name": "销售开单",
     "direction": "income",
     "link_customer": true,
     "link_product": true,
@@ -1606,7 +1606,7 @@
 
 ### GET /api/analysis/product-sales
 
-销售类商品分析（基于 `transactions.type='销售收入' AND amount>0` 聚合）。
+销售类商品分析（基于 `transactions.type='销售开单' AND amount>0` 聚合）。
 
 **请求参数** (Query String)：
 
@@ -1642,7 +1642,7 @@
 
 | 字段 | 说明 |
 |---|---|
-| `total_sale` | 销售额（销售收入正数合计） |
+| `total_sale` | 销售额（销售开单正数合计） |
 | `total_cost` | 对应采购成本（同期材料采购 abs(amount) 合计） |
 | `total_qty` | 销售总数量（来自合同明细聚合） |
 | `avg_gm` | 整体毛利率 = (total_sale - total_cost) / total_sale |
@@ -1764,9 +1764,9 @@
 
 | 字段 | 公式 / 说明 |
 |---|---|
-| `total_sales` | 销售收入（`SUM(CASE WHEN type='销售收入' THEN amount)`） |
+| `total_sales` | 销售开单（`SUM(CASE WHEN type='销售开单' THEN amount)`） |
 | `total_profit` | 总利润 = 附加价值 − 总工资 − 税金 |
-| `receivable` | 应收账款 = 销售收入 − 现金收入 |
+| `receivable` | 应收账款 = 销售开单 − 现金收入 |
 | `payable` | 应付账款 = 总支出 − 现金支出 |
 | `net_cash_flow` | 净现金流 = 现金收入 − 现金支出 |
 | `inventory_value` | 库存占用 = Σ(quantity × avg_price) |
@@ -1803,7 +1803,7 @@
 
 | 排行 | `jumpTo` | 说明 |
 |---|---|---|
-| Top 客户贡献 | `customer` | 按销售收入降序取首位 |
+| Top 客户贡献 | `customer` | 按销售开单降序取首位 |
 | Top 商品销售 | `product` | 按商品销售金额降序取首位 |
 | 单元附加价值排行 | `amoeba` | 按单元附加价值总额降序取首位 |
 
@@ -1872,7 +1872,7 @@
 |---|---|
 | `kpi.customer_count` | 累计客户数（`customers` 表总数） |
 | `kpi.active_count` | 近 90 天有交易的活跃客户数 |
-| `kpi.total_receivable` | 应收总额 = 销售收入 − 现金收入 |
+| `kpi.total_receivable` | 应收总额 = 销售开单 − 现金收入 |
 | `top5` | Top 5 客户贡献，按销售额降序；每行含销售额、回款额（`cash`）、应收（`sale − cash`）、毛利率（`gm`，0-1 小数）、最近交易日期、账龄（`age_days`，天） |
 | `aging.buckets` | 账龄分布：`within30`（≤30 天）/ `within60`（31-60 天）/ `over60`（>60 天），按客户应收金额汇总 |
 | `aging.total` | 账龄分布合计 |
@@ -2019,24 +2019,23 @@
 
 ```json
 {
-  "compose": [
-    { "name": "材料采购", "amount": 80000 },
-    { "name": "杂费支出", "amount": 15000 }
-  ],
-  "total_expense": 95000,
+  "kpi": {
+    "total": 95000,
+    "material": 60000,
+    "process": 10000,
+    "misc": 15000,
+    "tax": 3000,
+    "other": 7000
+  },
   "trend": [
-    { "month": "2026-02", "amount": 70000 },
-    { "month": "2026-03", "amount": 82000 },
-    { "month": "2026-04", "amount": 76000 },
-    { "month": "2026-05", "amount": 90000 },
-    { "month": "2026-06", "amount": 88000 },
-    { "month": "2026-07", "amount": 95000 }
+    { "month": "2026-06", "material": 50000, "process": 8000, "misc": 12000, "tax": 2000, "other": 4000, "total": 76000 },
+    { "month": "2026-07", "material": 60000, "process": 10000, "misc": 15000, "tax": 3000, "other": 7000, "total": 95000 }
   ],
-  "units": [
-    { "unit": "销售单元", "amount": 40000 },
-    { "unit": "生产单元", "amount": 35000 }
-  ],
-  "unit_total": 75000
+  "compose": [
+    { "name": "材料采购", "amount": 60000, "color_key": "blue" },
+    { "name": "杂费支出", "amount": 15000, "color_key": "purple" },
+    { "name": "现金支出", "amount": 5000, "color_key": "gray" }
+  ]
 }
 ```
 
@@ -2044,15 +2043,15 @@
 
 | 字段 | 说明 |
 |---|---|
-| `compose` | 费用构成列表，按支出金额降序；每项含类别名称（`name`）与金额（`amount`） |
-| `total_expense` | 本期总支出 |
-| `trend` | 近 6 个月逐月支出趋势，`month` 格式 `YYYY-MM` |
-| `units` | 各阿米巴单元费用，按金额降序；`unit` 为 `COALESCE(unit, '全公司')` |
-| `unit_total` | 单元费用合计 |
+| `kpi.total` | 本期总费用，**全量支出口径**：区间内全部 `amount < 0` 流水按 `ABS(amount)` 合计，包含材料/委托/杂费/税金、现金支出及用户自定义支出类型 |
+| `kpi.material` / `process` / `misc` / `tax` | 四大成本（交易类型分别为「材料采购」「委托加工」「杂费支出」「税金」） |
+| `kpi.other` | 其他支出 = `total − material − process − misc − tax`，即「现金支出」与全部自定义支出类型之和 |
+| `trend` | 逐月支出趋势（仅返回有数据的月份，按月份升序）；每月含四大成本、`other` 与 `total`，且 `total = material + process + misc + tax + other`；`month` 格式 `YYYY-MM` |
+| `compose` | 费用构成列表，按支出金额降序；每项含类别名称（`name`）、金额（`amount`）与前端色键（`color_key`：`blue/orange/purple/red/gray`，未命中四大成本的类型为 `gray`） |
 
-> 费用构成基于 `transactions.amount < 0` 的支出类交易（材料采购、委托加工、杂费支出、税金、现金支出等），按 `ABS(amount)` 汇总。
+> 费用构成与趋势均基于 `transactions.amount < 0` 的全部支出类交易，按 `ABS(amount)` 汇总，**不使用类型白名单过滤**，因此用户在「设置 → 收支类型」中新增的支出类型也会自动纳入 `total`、`kpi.other`、`trend[].other` 与 `compose`。
 >
-> 趋势按月取「当月 1 日至当月最后一日」（本地时区）。
+> 趋势按月取交易日期前 7 位（`YYYY-MM`）分组。
 
 ---
 
@@ -2103,7 +2102,7 @@
 
 | 字段 | 说明 |
 |---|---|
-| `kpi.added_value` | 附加价值总额 = 总收入（销售收入+现金收入+其他收入） − 消耗成本（材料采购+委托加工） − 杂费支出 |
+| `kpi.added_value` | 附加价值总额 = 总收入（销售开单+现金收入+其他收入） − 消耗成本（材料采购+委托加工） − 杂费支出 |
 | `kpi.total_hours` | 总劳动时间 = 在岗员工工时合计 |
 | `kpi.hourly_labor_cost` | 单位时间劳务费 = 总劳务费 / 总工时 |
 | `kpi.breakeven` | 盈亏临界 = 附加值 − 劳务费，盈余为正 |

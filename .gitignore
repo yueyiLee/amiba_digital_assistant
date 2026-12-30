@@ -58,3 +58,6 @@ npm-debug.log*
 
 .playwright-cli/
 /data/
+
+# TRAE HTML 分享功能生成的本地打包产物
+.trae-html-share-packages/

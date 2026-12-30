@@ -3,7 +3,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { Response, Request } from 'express';
-import { ok, fail400, fail404, failErr, numOf, daysSince, buildTxFilter, fmtCny } from '../../../src/routes/lib/helpers';
+import { ok, fail400, fail404, failErr, numOf, daysSince, buildTxFilter, fmtCny, normalizeTransactionType } from '../../../src/routes/lib/helpers';
 
 describe('lib/helpers', () => {
   function mockRes(): Response {
@@ -148,6 +148,30 @@ describe('lib/helpers', () => {
     it('null unit 不参与过滤', () => {
       const f = buildTxFilter(1, '2026-01-01', '2026-12-31', null);
       expect(f.params).toEqual([1, '2026-01-01', '2026-12-31']);
+    });
+  });
+
+  describe('normalizeTransactionType', () => {
+    it('历史销售类型名归一化为「销售开单」', () => {
+      expect(normalizeTransactionType('销售收入')).toBe('销售开单');
+    });
+
+    it('历史税金类型名归一化为「税金」', () => {
+      expect(normalizeTransactionType('缴纳税金')).toBe('税金');
+    });
+
+    it('现行标准类型名原样返回', () => {
+      expect(normalizeTransactionType('销售开单')).toBe('销售开单');
+      expect(normalizeTransactionType('税金')).toBe('税金');
+      expect(normalizeTransactionType('现金支出')).toBe('现金支出');
+    });
+
+    it('用户自定义的未知类型原样返回（不做白名单拦截）', () => {
+      expect(normalizeTransactionType('办公费_custom')).toBe('办公费_custom');
+    });
+
+    it('去除首尾空白后再匹配别名', () => {
+      expect(normalizeTransactionType('  销售收入 ')).toBe('销售开单');
     });
   });
 

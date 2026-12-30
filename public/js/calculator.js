@@ -136,7 +136,7 @@ const Calculator = (() => {
     });
 
     // ---- 基础层 ----
-    const salesIncome = txs.filter(t => t.type === '销售收入').reduce((s, t) => s + t.amount, 0);   // 1
+    const salesIncome = txs.filter(t => t.type === '销售开单').reduce((s, t) => s + t.amount, 0);   // 1
     const cashIncome = txs.filter(t => t.type === '现金收入').reduce((s, t) => s + t.amount, 0);    // 2
     const otherIncome = txs.filter(t => t.type === '其他收入').reduce((s, t) => s + t.amount, 0);    // 2.5 其他收入（如利息、残值、补贴等）
     const totalIncome = salesIncome + cashIncome + otherIncome;                                       // 3 总收入 = 销售 + 现金 + 其他
@@ -148,7 +148,7 @@ const Calculator = (() => {
 
     // ---- 收付款（按当月月度指标）----
     const cashExpense = sumByType(txs, '现金支出');         // 本期实际现金支出
-    const receivable = salesIncome - cashIncome;            // 销售收入 - 现金收入
+    const receivable = salesIncome - cashIncome;            // 销售开单 - 现金收入
 
     // ---- 阿米巴核心层 ----
     const addedValue = totalIncome - consumeCost - miscCost;  // 8 附加价值（核心）
@@ -161,7 +161,9 @@ const Calculator = (() => {
     });
 
     const taxCost = sumByType(txs, '税金');                   // 10
-    const totalExpense = materialCost + processCost + miscCost + taxCost; // 10.5 总支出
+    // 10.5 总支出 = 全部支出流水（amount<0）绝对值之和，
+    // 除材料/加工/杂费/税金外，还包含现金支出及用户自定义支出类型
+    const totalExpense = txs.filter(t => t.amount < 0).reduce((s, t) => s + Math.abs(t.amount), 0);
     const payable = totalExpense - cashExpense;               // 应付款 = 总支出 - 现金支出
     const profit = addedValue - totalSalary - taxCost;        // 11 利润
 

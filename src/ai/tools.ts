@@ -32,7 +32,7 @@ const TOOL_DEFINITIONS: Record<string, unknown>[] = [
         type: 'object',
         properties: {
           unit: { type: 'string', description: '部门名称筛选' },
-          type: { type: 'string', description: '交易类型，如"销售收入"、"材料采购"、"委托加工"、"杂费支出"、"税金"等' },
+          type: { type: 'string', description: '交易类型，如"销售开单"、"材料采购"、"委托加工"、"杂费支出"、"税金"等' },
           startDate: { type: 'string', description: '开始日期 YYYY-MM-DD' },
           endDate: { type: 'string', description: '结束日期 YYYY-MM-DD' },
         },
@@ -48,7 +48,7 @@ const TOOL_DEFINITIONS: Record<string, unknown>[] = [
         type: 'object',
         properties: {
           amount: { type: 'number', description: '金额。正数=收入，负数=支出' },
-          type: { type: 'string', description: '交易类型，如"销售收入"、"材料采购"、"委托加工"、"杂费支出"、"税金"、"现金收入"等' },
+          type: { type: 'string', description: '交易类型，如"销售开单"、"材料采购"、"委托加工"、"杂费支出"、"税金"、"现金收入"等' },
           unit: { type: 'string', description: '归属部门，默认"全公司"' },
           date: { type: 'string', description: '日期 YYYY-MM-DD' },
           customer_name: { type: 'string', description: '客户名称（可选，用于关联客户）' },
@@ -431,7 +431,7 @@ const TOOL_HANDLERS: ToolHandlersRegistry = {
     const sumByType = (type: string): number =>
       transactions.filter((t) => t.type === type).reduce((s, t) => s + Math.abs(t.amount as number), 0);
 
-    const salesIncome = sumByType('销售收入');
+    const salesIncome = sumByType('销售开单');
     const cashIncome = sumByType('现金收入');
     const otherIncome = sumByType('其他收入');
     const totalIncome = salesIncome + cashIncome + otherIncome;
@@ -441,7 +441,10 @@ const TOOL_HANDLERS: ToolHandlersRegistry = {
     const processExpense = sumByType('委托加工');
     const miscExpense = sumByType('杂费支出');
     const taxExpense = sumByType('税金');
-    const totalExpense = materialExpense + processExpense + miscExpense + taxExpense;
+    // 总支出按全部支出流水（amount<0）汇总，包含现金支出及用户自定义支出类型
+    const totalExpense = transactions
+      .filter((t) => (t.amount as number) < 0)
+      .reduce((s, t) => s + Math.abs(t.amount as number), 0);
     const cashExpense = sumByType('现金支出');
     const payable = totalExpense - cashExpense;
 
@@ -693,7 +696,7 @@ const TOOL_HANDLERS: ToolHandlersRegistry = {
     const sumByType = (type: string): number =>
       txns.filter((t) => t.type === type).reduce((s, t) => s + Math.abs(t.amount as number), 0);
 
-    const salesIncome = sumByType('销售收入');
+    const salesIncome = sumByType('销售开单');
     const cashIncome = sumByType('现金收入');
     const otherIncome = sumByType('其他收入');
     const totalIncome = salesIncome + cashIncome + otherIncome;
@@ -702,7 +705,10 @@ const TOOL_HANDLERS: ToolHandlersRegistry = {
     const processExpense = sumByType('委托加工');
     const miscExpense = sumByType('杂费支出');
     const taxExpense = sumByType('税金');
-    const totalExpense = materialExpense + processExpense + miscExpense + taxExpense;
+    // 总支出按全部支出流水（amount<0）汇总，包含现金支出及用户自定义支出类型
+    const totalExpense = txns
+      .filter((t) => (t.amount as number) < 0)
+      .reduce((s, t) => s + Math.abs(t.amount as number), 0);
     const addedValue = totalIncome - materialExpense - processExpense - miscExpense - taxExpense;
 
     return {

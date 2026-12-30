@@ -17,8 +17,12 @@ import { employees } from '../schema/employees';
 // ========== 工具函数 ==========
 
 /** 收入类交易类型（与 PRD §4.1/§9 口径一致） */
-export const INCOME_TYPES = ['销售收入', '现金收入', '其他收入'];
-/** 支出类交易类型（含「现金支出」独立原始指标，见 PRD §4.1 L440） */
+export const INCOME_TYPES = ['销售开单', '现金收入', '其他收入'];
+/**
+ * 预设支出类交易类型（含「现金支出」独立原始指标，见 PRD §4.1 L440）。
+ * 注意：仅作预设类型参考；看板「总支出」与支出构成按 amount<0 全量聚合，
+ * 不再以此白名单过滤，以便纳入用户自定义支出类型。
+ */
 export const EXPENSE_TYPES = ['材料采购', '委托加工', '杂费支出', '税金', '现金支出'];
 
 /** 构建交易过滤条件 */
@@ -43,6 +47,8 @@ export async function getTypeAggregation(db: DrizzleDb, ownerId: number, sd: str
     type: transactions.type,
     raw: sql<number>`COALESCE(SUM(${transactions.amount}), 0)`,
     absAmt: sql<number>`COALESCE(SUM(ABS(${transactions.amount})), 0)`,
+    // 该类型下支出流水（amount<0）的金额绝对值合计，用于全量支出口径
+    expenseAmt: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.amount} < 0 THEN ABS(${transactions.amount}) ELSE 0 END), 0)`,
   }).from(transactions)
     .where(where)
     .groupBy(transactions.type);
@@ -69,8 +75,8 @@ export async function getCustomerAgg(db: DrizzleDb, ownerId: number, sd: string,
   return db.select({
     customerId: transactions.customerId,
     customerName: customers.name,
-    sale: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='销售收入' THEN ${transactions.amount} ELSE 0 END), 0)`,
-    recv: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='销售收入' THEN ${transactions.amount} WHEN ${transactions.type}='现金收入' THEN -${transactions.amount} ELSE 0 END), 0)`,
+    sale: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='销售开单' THEN ${transactions.amount} ELSE 0 END), 0)`,
+    recv: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='销售开单' THEN ${transactions.amount} WHEN ${transactions.type}='现金收入' THEN -${transactions.amount} ELSE 0 END), 0)`,
   }).from(transactions)
     .innerJoin(customers, eq(customers.id, transactions.customerId))
     .where(and(where, sql`${transactions.customerId} IS NOT NULL`))
@@ -82,7 +88,7 @@ export async function getProductAgg(db: DrizzleDb, ownerId: number, sd: string, 
   return db.select({
     productId: transactions.productId,
     productName: products.name,
-    sale: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='销售收入' THEN ${transactions.amount} ELSE 0 END), 0)`,
+    sale: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='销售开单' THEN ${transactions.amount} ELSE 0 END), 0)`,
     cost: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='材料采购' THEN ABS(${transactions.amount}) ELSE 0 END), 0)`,
   }).from(transactions)
     .innerJoin(products, eq(products.id, transactions.productId))
@@ -109,7 +115,7 @@ export async function getUnitTop(db: DrizzleDb, ownerId: number, sd: string, ed:
   const { where } = buildTxFilter(ownerId, sd, ed, unit);
   return db.select({
     unit: sql<string>`COALESCE(${transactions.unit}, '全公司')`,
-    addedValue: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type} IN ('销售收入','现金收入','其他收入') THEN ${transactions.amount} WHEN ${transactions.type} IN ('材料采购','委托加工','杂费支出') THEN -ABS(${transactions.amount}) ELSE 0 END), 0)`,
+    addedValue: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type} IN ('销售开单','现金收入','其他收入') THEN ${transactions.amount} WHEN ${transactions.type} IN ('材料采购','委托加工','杂费支出') THEN -ABS(${transactions.amount}) ELSE 0 END), 0)`,
   }).from(transactions)
     .where(where)
     .groupBy(sql`COALESCE(${transactions.unit}, '全公司')`)
@@ -139,7 +145,7 @@ export async function getCustomerAnalysis(
 
   // 应收汇总
   const recvRow = await db.select({
-    sale: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='销售收入' THEN ${transactions.amount} ELSE 0 END), 0)`,
+    sale: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='销售开单' THEN ${transactions.amount} ELSE 0 END), 0)`,
     cash: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='现金收入' THEN ${transactions.amount} ELSE 0 END), 0)`,
   }).from(transactions)
     .where(and(
@@ -152,7 +158,7 @@ export async function getCustomerAnalysis(
   const custAgg = await db.select({
     customerId: transactions.customerId,
     customerName: customers.name,
-    sale: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='销售收入' THEN ${transactions.amount} ELSE 0 END), 0)`,
+    sale: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='销售开单' THEN ${transactions.amount} ELSE 0 END), 0)`,
     cash: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='现金收入' THEN ${transactions.amount} ELSE 0 END), 0)`,
     cost: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='材料采购' THEN ABS(${transactions.amount}) ELSE 0 END), 0)`,
   }).from(transactions)
@@ -192,7 +198,7 @@ export async function getProductSaleAgg(db: DrizzleDb, ownerId: number, sd: stri
     .leftJoin(products, eq(transactions.productId, products.id))
     .where(and(
       eq(transactions.ownerId, ownerId),
-      eq(transactions.type, '销售收入'),
+      eq(transactions.type, '销售开单'),
       sql`${transactions.amount} > 0`,
       sql`${transactions.productId} IS NOT NULL`,
       between(transactions.date, sd, ed)
@@ -395,7 +401,7 @@ export async function getUnitAddedValue(db: DrizzleDb, ownerId: number, sd: stri
   const { where } = buildTxFilter(ownerId, sd, ed, null);
   return db.select({
     unit: sql<string>`COALESCE(${transactions.unit}, '全公司')`,
-    addedValue: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type} IN ('销售收入','现金收入','其他收入') THEN ${transactions.amount} WHEN ${transactions.type} IN ('材料采购','委托加工','杂费支出') THEN -ABS(${transactions.amount}) ELSE 0 END), 0)`,
+    addedValue: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type} IN ('销售开单','现金收入','其他收入') THEN ${transactions.amount} WHEN ${transactions.type} IN ('材料采购','委托加工','杂费支出') THEN -ABS(${transactions.amount}) ELSE 0 END), 0)`,
   }).from(transactions)
     .where(where)
     .groupBy(sql`COALESCE(${transactions.unit}, '全公司')`)
@@ -406,9 +412,9 @@ export async function getUnitContribs(db: DrizzleDb, ownerId: number, sd: string
   const { where } = buildTxFilter(ownerId, sd, ed, null);
   return db.select({
     unit: sql<string>`COALESCE(${transactions.unit}, '全公司')`,
-    sales: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type} IN ('销售收入','现金收入','其他收入') THEN ${transactions.amount} ELSE 0 END), 0)`,
+    sales: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type} IN ('销售开单','现金收入','其他收入') THEN ${transactions.amount} ELSE 0 END), 0)`,
     expense: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type} IN ('材料采购','委托加工','杂费支出') THEN ABS(${transactions.amount}) ELSE 0 END), 0)`,
-    addedValue: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type} IN ('销售收入','现金收入','其他收入') THEN ${transactions.amount} WHEN ${transactions.type} IN ('材料采购','委托加工','杂费支出') THEN -ABS(${transactions.amount}) ELSE 0 END), 0)`,
+    addedValue: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type} IN ('销售开单','现金收入','其他收入') THEN ${transactions.amount} WHEN ${transactions.type} IN ('材料采购','委托加工','杂费支出') THEN -ABS(${transactions.amount}) ELSE 0 END), 0)`,
   }).from(transactions)
     .where(where)
     .groupBy(sql`COALESCE(${transactions.unit}, '全公司')`)
@@ -427,7 +433,7 @@ export async function getProductTop10(db: DrizzleDb, ownerId: number, sd: string
   return db.select({
     productId: transactions.productId,
     productName: products.name,
-    sale: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='销售收入' THEN ${transactions.amount} ELSE 0 END), 0)`,
+    sale: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='销售开单' THEN ${transactions.amount} ELSE 0 END), 0)`,
     cost: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='材料采购' THEN ABS(${transactions.amount}) ELSE 0 END), 0)`,
   }).from(transactions)
     .innerJoin(products, eq(products.id, transactions.productId))
@@ -483,7 +489,7 @@ export async function getProductGmByPids(db: DrizzleDb, ownerId: number, pids: n
   if (pids.length === 0) return [];
   return db.select({
     productId: transactions.productId,
-    sale: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='销售收入' THEN ${transactions.amount} ELSE 0 END), 0)`,
+    sale: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='销售开单' THEN ${transactions.amount} ELSE 0 END), 0)`,
     cost: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='材料采购' THEN ABS(${transactions.amount}) ELSE 0 END), 0)`,
   }).from(transactions)
     .where(and(
@@ -504,7 +510,7 @@ export async function getProductDetailRows(db: DrizzleDb, ownerId: number, sd: s
   // ---- 子查询 A：按商品聚合交易金额 ----
   const amtSQ = db.select({
     productId: transactions.productId,
-    saleAmt: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='销售收入' THEN ${transactions.amount} ELSE 0 END), 0)`.as('sale_amt'),
+    saleAmt: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='销售开单' THEN ${transactions.amount} ELSE 0 END), 0)`.as('sale_amt'),
     costAmt: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.type}='材料采购' THEN ABS(${transactions.amount}) ELSE 0 END), 0)`.as('cost_amt'),
   }).from(transactions)
     .where(and(
@@ -559,7 +565,7 @@ export async function getTotalSaleAmount(db: DrizzleDb, ownerId: number, sd: str
     ? await db.select({ s: sql<number>`COALESCE(SUM(${transactions.amount}), 0)` })
         .from(transactions).where(and(
           eq(transactions.ownerId, ownerId),
-          eq(transactions.type, '销售收入'),
+          eq(transactions.type, '销售开单'),
           sql`${transactions.amount} > 0`,
           between(transactions.date, sd, ed)
         ))
@@ -575,11 +581,18 @@ export async function getTotalSaleAmount(db: DrizzleDb, ownerId: number, sd: str
 
 // ========== 看板 v2 新增查询 ==========
 
-/** 按日聚合收入/支出趋势 */
+/**
+ * 按日聚合收入/支出趋势。
+ * 收入与 getIncomeCompose、cockpit/overview 总收入同口径：仅三类预设收入
+ * （INCOME_TYPES），并按带符号金额求和（含销售退货冲红的负数），保证同一
+ * /analysis/daily-trend 响应内 Σtrend.income === ΣincomeCompose.amount。
+ * 支出与 getExpenseComposeByType 同口径：amount<0 全量 ABS 合计（含现金支出
+ * 与用户自定义支出类型），不做类型白名单过滤。
+ */
 export async function getDailyTrend(db: DrizzleDb, ownerId: number, sd: string, ed: string) {
   return db.select({
     date: transactions.date,
-    income: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.amount} > 0 THEN ${transactions.amount} ELSE 0 END), 0)`,
+    income: sql<number>`COALESCE(SUM(CASE WHEN ${inArray(transactions.type, INCOME_TYPES)} THEN ${transactions.amount} ELSE 0 END), 0)`,
     expense: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.amount} < 0 THEN ABS(${transactions.amount}) ELSE 0 END), 0)`,
   }).from(transactions)
     .where(and(
@@ -590,7 +603,7 @@ export async function getDailyTrend(db: DrizzleDb, ownerId: number, sd: string, 
     .orderBy(transactions.date);
 }
 
-/** 按类型聚合收入构成（销售收入/现金收入/其他收入，含销售退货冲红，口径与 cockpit.addedValue 对齐） */
+/** 按类型聚合收入构成（销售开单/现金收入/其他收入，含销售退货冲红，口径与 cockpit.addedValue 对齐） */
 export async function getIncomeCompose(db: DrizzleDb, ownerId: number, sd: string, ed: string) {
   return db.select({
     name: transactions.type,
@@ -605,7 +618,12 @@ export async function getIncomeCompose(db: DrizzleDb, ownerId: number, sd: strin
     .orderBy(sql`2 DESC`);
 }
 
-/** 按类型聚合支出构成（材料采购/委托加工/杂费支出/税金/现金支出） */
+/**
+ * 按类型聚合支出构成（看板「总支出」口径）。
+ * 以金额方向（amount<0）作为支出的唯一判定，返回区间内全部支出类型，
+ * 包含材料采购/委托加工/杂费支出/税金/现金支出以及用户自定义的支出类型，
+ * 避免硬编码白名单漏掉新增类型。
+ */
 export async function getExpenseComposeByType(db: DrizzleDb, ownerId: number, sd: string, ed: string) {
   return db.select({
     name: transactions.type,
@@ -613,7 +631,6 @@ export async function getExpenseComposeByType(db: DrizzleDb, ownerId: number, sd
   }).from(transactions)
     .where(and(
       eq(transactions.ownerId, ownerId),
-      inArray(transactions.type, EXPENSE_TYPES),
       sql`${transactions.amount} < 0`,
       between(transactions.date, sd, ed)
     ))

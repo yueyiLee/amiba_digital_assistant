@@ -1011,7 +1011,7 @@ const Business = (() => {
         <label class="chk"><input type="radio" name="et-dir" value="income" ${dir === 'income' ? 'checked' : ''}> 收入</label>
       </div>
       <div class="form-group"><label class="form-label">类型名称 <span class="req">*</span></label>
-        <input type="text" class="form-input" id="et-name" placeholder="如：材料采购、销售收入" value="${rec ? escapeHtml(rec.name) : ''}"></div>
+        <input type="text" class="form-input" id="et-name" placeholder="如：材料采购、销售开单" value="${rec ? escapeHtml(rec.name) : ''}"></div>
       <div class="form-group"><label class="form-label">录入时联动显示</label>
         <label class="chk"><input type="checkbox" id="et-cust" ${lc ? 'checked' : ''}> 关联客户</label>
         <label class="chk"><input type="checkbox" id="et-prod" ${lp ? 'checked' : ''}> 关联商品</label>

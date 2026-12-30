@@ -42,9 +42,9 @@ describe('queries/transactions', () => {
     });
 
     it('按 type 过滤', async () => {
-      const sales = await listTransactions(getDb(), data.uid, { type: '销售收入' });
+      const sales = await listTransactions(getDb(), data.uid, { type: '销售开单' });
       expect(sales.length).toBeGreaterThan(0);
-      sales.forEach((t) => expect(t.type).toBe('销售收入'));
+      sales.forEach((t) => expect(t.type).toBe('销售开单'));
     });
 
     it('按日期范围过滤', async () => {
@@ -64,7 +64,7 @@ describe('queries/transactions', () => {
   describe('CRUD', () => {
     it('createTransaction 创建流水', async () => {
       const r = await createTransaction(getDb(), {
-        amount: 1000, type: '销售收入', unit: '销售部',
+        amount: 1000, type: '销售开单', unit: '销售部',
         customerId: data.customerIds[0], date: '2026-08-01', ownerId: data.uid,
       });
       expect(r[0].id).toBeGreaterThan(0);
@@ -72,7 +72,7 @@ describe('queries/transactions', () => {
 
     it('updateTransaction 修改金额', async () => {
       const r = await createTransaction(getDb(), {
-        amount: 1000, type: '销售收入', date: '2026-08-01', ownerId: data.uid,
+        amount: 1000, type: '销售开单', date: '2026-08-01', ownerId: data.uid,
       });
       await updateTransaction(getDb(), r[0].id, data.uid, { amount: 2000, note: '改后' });
       const t = await findTransactionById(getDb(), r[0].id, data.uid);
@@ -82,7 +82,7 @@ describe('queries/transactions', () => {
 
     it('deleteTransaction 删除', async () => {
       const r = await createTransaction(getDb(), {
-        amount: 1, type: '销售收入', date: '2026-08-01', ownerId: data.uid,
+        amount: 1, type: '销售开单', date: '2026-08-01', ownerId: data.uid,
       });
       await deleteTransaction(getDb(), r[0].id, data.uid);
       const t = await findTransactionById(getDb(), r[0].id, data.uid);
@@ -91,7 +91,7 @@ describe('queries/transactions', () => {
 
     it('空 update 不报错', async () => {
       const r = await createTransaction(getDb(), {
-        amount: 1, type: '销售收入', date: '2026-08-01', ownerId: data.uid,
+        amount: 1, type: '销售开单', date: '2026-08-01', ownerId: data.uid,
       });
       await expect(updateTransaction(getDb(), r[0].id, data.uid, {})).resolves.toBeUndefined();
     });
